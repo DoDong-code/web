@@ -170,16 +170,15 @@
     .table-scroll table{min-width:640px}
 
     /* ---------- legend ---------- */
-    .legend{display:flex;flex-wrap:wrap;gap:14px 28px;margin:var(--space-1) 0 0;padding:0;list-style:none}
-    .legend li{font-size:13px;color:var(--ink-2)}
-    .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
-
-    .note{
-      max-width:var(--measure);font-size:14px;color:var(--ink-2);
-      padding:20px 24px;border-left:3px solid var(--brand);
-      background:var(--brand-soft);border-radius:0 14px 14px 0;margin:var(--space-1) 0 0;
+    .legend{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+      gap:14px 22px;margin:var(--space-1) 0 0;padding:22px 26px;list-style:none;
+      background:linear-gradient(180deg,#ffffff,#fdfdff);
+      border:1px solid var(--hairline-soft);border-radius:16px;
+      box-shadow:0 6px 28px rgba(82,97,197,.07);
     }
-    .note strong{color:var(--brand-deep)}
+    .legend li{font-size:13px;color:var(--ink-2);display:flex;align-items:center;line-height:1.55}
+    .legend i{flex:none;width:14px;height:14px;border-radius:4px;margin-right:10px}
 
     /* ---------- footer ---------- */
     footer.cta{
@@ -603,9 +602,6 @@
           <li><i style="background:#b58105"></i>滞后 / 警示</li>
           <li><i style="background:#ff3b30"></i>危险操作</li>
         </ul>
-        <div class="note">
-          <strong>可现场验证：</strong>右下角「⚙ 原型」面板可实时切换数据场景（正常 / 空数据 / 接口故障）、网络延迟（即时 / 正常 / 慢速）与网络故障开关，并支持一键登录演示账号。所有页面的加载、空数据、错误、成功反馈均可实际触发体验——不是贴图，是真实的边界状态设计。
-        </div>
       </div>
     </section>
 
