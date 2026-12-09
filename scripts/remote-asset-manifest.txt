@@ -340,4 +340,3 @@ work/projects/project-08/che-06-1920.webp
 work/projects/project-08/che-06-640.webp
 work/projects/project-08/che-06-960.webp
 work/projects/project-08/che-06.png
-work/projects/project-09/docs.html

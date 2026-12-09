@@ -8,6 +8,8 @@ import Grainient from './components/Grainient';
 import MediaProgressLoader, { HoverPriorityMedia, ViewportAutoMedia } from './components/MediaProgressLoader';
 import JellyRadio from './components/JellyRadio';
 import { cdnAsset } from './lib/assetCdn';
+// 设计说明页整页内联（?raw），iframe 用 srcDoc 渲染：不发独立请求，任何环境都不会被当作文件下载。
+import fundDocsHtml from './assets/fund-docs.html?raw';
 
 // Responsive variants live in the same folder as their source file (no more
 // mirrored /optimized tree), so the derived path is just a suffix swap.
@@ -234,7 +236,7 @@ const projects = [
     hasVideo: true,
     desc: '基金投资工具网站的个人开发项目，从界面设计、交互流程到前端实现独立完成。',
     video: cdnAsset(localAsset('work/projects/project-09/fund-site.mp4')),
-    docsEmbed: cdnAsset('/work/projects/project-09/docs.html'),
+    docsEmbed: fundDocsHtml,
     detailImages: [],
   },
   {
@@ -1202,7 +1204,7 @@ export default function App() {
                   transition={{ duration: 0.5 }}
                 >
                   <iframe
-                    src={selectedProject.docsEmbed}
+                    srcDoc={selectedProject.docsEmbed}
                     title={`${selectedProject.title} 设计说明`}
                     loading="lazy"
                     onLoad={(event) => {

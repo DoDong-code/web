@@ -1,0 +1,623 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Genius trader · 设计说明</title>
+  <style>
+    :root{
+      --bg:#f8f8f6;
+      --surface:#ffffff;
+      --ink:#2b2d42;
+      --ink-2:#5c5f76;
+      --ink-3:#8f92a8;
+      --brand:#5261c5;
+      --brand-deep:#3d49b8;
+      --brand-soft:#e9edfb;
+      --brand-line:rgba(82,97,197,.16);
+      --hairline:rgba(82,97,197,.14);
+      --hairline-soft:rgba(82,97,197,.09);
+      --up:#d92c2b;
+      --down:#1e7e3e;
+      --warn:#b58105;
+      --danger:#ff3b30;
+      --measure:62ch;
+      --space-1:24px; --space-2:48px; --space-3:72px; --space-4:112px; --space-5:160px;
+      --grad:linear-gradient(94deg,#4e5ec4 10%,#dd6a80 90%);
+    }
+    *{box-sizing:border-box}
+    html{-webkit-text-size-adjust:100%}
+    body{
+      margin:0;
+      color:var(--ink);
+      font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Segoe UI","Microsoft YaHei",sans-serif;
+      font-size:15px;
+      line-height:1.75;
+      font-kerning:normal;
+      -webkit-font-smoothing:antialiased;
+      text-rendering:optimizeLegibility;
+      background:
+        radial-gradient(1100px 620px at 88% 4%, rgba(224,106,126,.10), transparent 62%),
+        radial-gradient(1000px 700px at 4% 26%, rgba(78,94,196,.09), transparent 60%),
+        radial-gradient(900px 600px at 92% 78%, rgba(224,106,126,.07), transparent 60%),
+        var(--bg);
+      background-attachment:fixed;
+    }
+    .grad{
+      background:var(--grad);
+      -webkit-background-clip:text;background-clip:text;
+      color:transparent;
+    }
+
+    /* ---------- hero ---------- */
+    .hero{max-width:1120px;margin:0 auto;padding:clamp(72px,10vw,140px) 32px 0}
+    .eyebrow{
+      font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;
+      color:var(--brand);margin:0 0 var(--space-1);
+    }
+    .hero h1{
+      margin:0 0 14px;
+      font-size:clamp(40px,6.6vw,78px);
+      font-weight:800;letter-spacing:-.02em;line-height:1.12;
+    }
+    .hero h1 .grad{display:inline-block}
+    .hero h1 small{
+      display:block;font-size:clamp(20px,2.6vw,30px);
+      font-weight:600;color:var(--ink);letter-spacing:-.01em;margin-top:10px;
+    }
+    .hero-en{font-size:13px;color:var(--ink-3);letter-spacing:.14em;margin:0 0 var(--space-1)}
+    .hero-lede{
+      margin:0;max-width:58ch;color:var(--ink-2);
+      font-size:clamp(15px,1.5vw,18px);line-height:1.8;
+    }
+    .hero-meta{
+      display:flex;flex-wrap:wrap;gap:0 var(--space-3);
+      margin:var(--space-3) 0 0;padding:var(--space-1) 0;
+      border-top:1px solid var(--hairline);
+    }
+    .hero-meta div{min-width:120px}
+    .hero-meta dt{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:var(--brand);margin:0 0 2px}
+    .hero-meta dd{margin:0;font-size:14px;color:var(--ink)}
+
+    /* ---------- nav ---------- */
+    .topnav{
+      max-width:1120px;margin:0 auto;padding:20px 32px;
+      display:flex;justify-content:space-between;align-items:center;
+    }
+    .topnav .wordmark{font-size:15px;font-weight:700;letter-spacing:-.02em;color:var(--brand-deep);text-decoration:none}
+    .topnav .wordmark span{color:var(--brand);font-weight:600;margin-left:8px;font-size:12px}
+    .back-link{
+      font-size:13px;color:var(--ink-2);text-decoration:none;
+      padding:8px 0;border-bottom:1px solid transparent;transition:border-color .25s ease,color .25s ease;
+    }
+    .back-link:hover{color:var(--brand-deep);border-color:var(--brand-deep)}
+
+    /* ---------- sections ---------- */
+    .wrap{max-width:1120px;margin:0 auto;padding:0 32px}
+    section.block{
+      display:grid;grid-template-columns:260px 1fr;gap:var(--space-2);
+      padding:var(--space-4) 0;
+      border-top:1px solid var(--hairline);
+      margin-top:var(--space-4);
+    }
+    section.block:first-of-type{margin-top:var(--space-5)}
+    .block-head{align-self:start;position:sticky;top:40px}
+    .block-num{
+      font-size:12px;font-weight:700;letter-spacing:.18em;color:var(--brand);
+      display:block;margin-bottom:12px;
+    }
+    .block-head h2{
+      margin:0;font-size:30px;font-weight:800;letter-spacing:-.01em;line-height:1.25;
+    }
+    .block-en{display:block;margin-top:8px;font-size:12px;color:var(--ink-3);letter-spacing:.1em}
+    .block-head p{margin:16px 0 0;font-size:13.5px;color:var(--ink-3);line-height:1.75;max-width:30ch}
+
+    .block-body{min-width:0}
+    .block-body > p.intro{margin:0 0 var(--space-1);max-width:var(--measure);color:var(--ink-2)}
+
+    figure.diagram{
+      margin:0;
+      background:linear-gradient(180deg,#ffffff 0%,#fdfdff 100%);
+      border:1px solid var(--hairline-soft);border-radius:16px;
+      padding:clamp(16px,2.6vw,36px);
+      box-shadow:0 6px 28px rgba(82,97,197,.07);
+    }
+    figure.diagram + figure.diagram{margin-top:var(--space-1)}
+    figure.diagram svg{width:100%;height:auto;display:block}
+    figcaption{
+      margin-top:16px;font-size:12px;color:var(--ink-3);line-height:1.7;
+    }
+    figcaption strong{color:var(--brand-deep)}
+
+    /* 子标题层级：靛蓝加粗，与渐变主标题形成主次 */
+    .flow-label{
+      font-size:16px;font-weight:700;color:var(--brand-deep);
+      margin:var(--space-2) 0 14px;
+    }
+    .flow-label:first-of-type{margin-top:0}
+    .flow-sub{font-size:12.5px;color:var(--ink-3);margin:-8px 0 16px}
+
+    /* ---------- 全站地图明细 ---------- */
+    .map-detail{
+      display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));
+      gap:24px;margin-top:var(--space-1);
+      padding:24px 28px;background:rgba(255,255,255,.7);
+      border:1px solid var(--hairline-soft);border-radius:16px;
+    }
+    .map-detail h4{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--brand-deep)}
+    .map-detail ul{margin:0;padding:0;list-style:none}
+    .map-detail li{font-size:12px;color:var(--ink-2);line-height:1.7;padding:2px 0}
+    .map-detail li::before{content:"·";color:var(--brand);font-weight:700;margin-right:6px}
+
+    /* ---------- table ---------- */
+    .page-table{
+      width:100%;border-collapse:collapse;font-size:13.5px;
+      font-variant-numeric:tabular-nums;
+    }
+    .page-table th{
+      text-align:left;color:var(--brand);font-weight:700;font-size:11px;
+      letter-spacing:.1em;text-transform:uppercase;
+      padding:0 14px 12px;border-bottom:1px solid var(--hairline);
+    }
+    .page-table td{
+      padding:16px 14px;border-bottom:1px solid var(--hairline-soft);
+      color:var(--ink-2);line-height:1.65;vertical-align:top;
+    }
+    .page-table tr:last-child td{border-bottom:none}
+    .page-table td:first-child{font-weight:700;color:var(--brand-deep)}
+    .page-table td:nth-child(4){color:var(--ink-3);font-size:12.5px;white-space:nowrap}
+    .table-scroll{overflow-x:auto;background:linear-gradient(180deg,#ffffff,#fdfdff);border:1px solid var(--hairline-soft);border-radius:16px;padding:clamp(14px,2.4vw,28px);box-shadow:0 6px 28px rgba(82,97,197,.07)}
+    .table-scroll table{min-width:640px}
+
+    /* ---------- legend ---------- */
+    .legend{display:flex;flex-wrap:wrap;gap:14px 28px;margin:var(--space-1) 0 0;padding:0;list-style:none}
+    .legend li{font-size:13px;color:var(--ink-2)}
+    .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:8px;vertical-align:-1px}
+
+    .note{
+      max-width:var(--measure);font-size:14px;color:var(--ink-2);
+      padding:20px 24px;border-left:3px solid var(--brand);
+      background:var(--brand-soft);border-radius:0 14px 14px 0;margin:var(--space-1) 0 0;
+    }
+    .note strong{color:var(--brand-deep)}
+
+    /* ---------- footer ---------- */
+    footer.cta{
+      max-width:1120px;margin:var(--space-5) auto 0;padding:var(--space-3) 32px var(--space-5);
+      border-top:1px solid var(--hairline);
+      display:flex;flex-wrap:wrap;gap:var(--space-1);justify-content:space-between;align-items:flex-end;
+    }
+    footer.cta h2{margin:0;font-size:clamp(26px,3.6vw,40px);font-weight:800;letter-spacing:-.01em;line-height:1.2}
+    footer.cta p{margin:8px 0 0;color:var(--ink-3);font-size:13.5px}
+    .cta-button{
+      display:inline-block;text-decoration:none;
+      font-size:15px;font-weight:700;letter-spacing:-.01em;
+      color:#fff;background:var(--grad);
+      padding:14px 32px;border-radius:999px;
+      box-shadow:0 8px 22px rgba(82,97,197,.28);
+      transition:transform .3s cubic-bezier(.16,1,.3,1),box-shadow .3s ease;
+    }
+    .cta-button:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(221,106,128,.32)}
+
+    /* ---------- reveal ---------- */
+    @media (prefers-reduced-motion:no-preference){
+      .block-body,footer.cta{animation:rise .8s cubic-bezier(.16,1,.3,1) both}
+      @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+    }
+
+    /* ---------- responsive ---------- */
+    @media (max-width:900px){
+      section.block{grid-template-columns:1fr;gap:var(--space-1);padding:var(--space-3) 0}
+      .block-head{position:static}
+      .block-head p{max-width:56ch}
+      .hero-meta{gap:var(--space-1) var(--space-2)}
+      .page-table td:nth-child(4){white-space:normal}
+    }
+    @media (max-width:600px){
+      .wrap,.hero,.topnav,footer.cta{padding-left:20px;padding-right:20px}
+      body{font-size:14.5px}
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <p class="eyebrow">Genius Trader · UI / Product Case Study</p>
+    <h1><span class="grad">天才交易员</span><small>个人基金投资管理工具 · 设计说明</small></h1>
+    <p class="hero-en">FUND PORTFOLIO MANAGER — DESIGN SPEC</p>
+    <p class="hero-lede">把分散在多个平台的持仓收敛到一块屏幕，用严格的颜色契约区分「已确认的净值事实」与「一切预估」，再让 AI 在同一套数据口径上给出可执行的操作建议。</p>
+    <dl class="hero-meta">
+      <div><dt>角色</dt><dd>独立产品 / 设计 / 开发</dd></div>
+      <div><dt>形态</dt><dd>Web 应用 · 交互原型</dd></div>
+      <div><dt>页面</dt><dd>14 个页面 / 弹层</dd></div>
+      <div><dt>架构</dt><dd>生产代码 + 模拟网络层</dd></div>
+    </dl>
+  </header>
+
+  <main class="wrap">
+
+    <section class="block">
+      <div class="block-head">
+        <span class="block-num">01</span>
+        <h2 class="grad">全站功能地图</h2>
+        <span class="block-en">Site Map</span>
+        <p>管理侧收敛数据事实，智能侧输出决策建议——中间是同一个数据口径。</p>
+      </div>
+      <div class="block-body">
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 560" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs>
+              <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5261c5"/></marker>
+              <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="8" stdDeviation="16" flood-color="#5261c5" flood-opacity="0.16"/></filter>
+            </defs>
+            <ellipse cx="880" cy="110" rx="320" ry="170" fill="#fbe3e6" opacity=".33"/>
+            <ellipse cx="170" cy="430" rx="300" ry="170" fill="#e2e8fb" opacity=".4"/>
+
+            <!-- 左环：管理 -->
+            <circle cx="280" cy="250" r="140" fill="none" stroke="#b7c0ea" stroke-width="1.5"/>
+            <!-- 右环：智能 -->
+            <circle cx="800" cy="250" r="140" fill="none" stroke="#b7c0ea" stroke-width="1.5"/>
+
+            <!-- 顶部回流：云端同步 -->
+            <path d="M 780 108 C 660 42, 420 42, 302 108" fill="none" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <text x="540" y="48" text-anchor="middle" font-size="12" fill="#5261c5">云端同步</text>
+            <!-- 底部输出：今日建议 -->
+            <path d="M 302 392 C 420 460, 660 460, 778 392" fill="none" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <text x="540" y="486" text-anchor="middle" font-size="12" fill="#5261c5">今日操作建议</text>
+
+            <!-- 中心节点 -->
+            <circle cx="540" cy="250" r="80" fill="#fff" filter="url(#soft)"/>
+            <text x="540" y="247" text-anchor="middle" font-size="21" font-weight="800" fill="#3d49b8">天才交易员</text>
+            <text x="540" y="272" text-anchor="middle" font-size="11.5" fill="#9aa3dd">Genius trader</text>
+
+            <!-- 左 ⇄ 中 -->
+            <line x1="424" y1="238" x2="454" y2="238" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <line x1="454" y1="262" x2="424" y2="262" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <text x="439" y="222" text-anchor="middle" font-size="11.5" fill="#5261c5">数据收敛</text>
+            <text x="439" y="288" text-anchor="middle" font-size="11.5" fill="#5261c5">实时估值</text>
+
+            <!-- 中 ⇄ 右 -->
+            <line x1="626" y1="238" x2="656" y2="238" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <line x1="656" y1="262" x2="626" y2="262" stroke="#5261c5" stroke-width="1.3" marker-end="url(#a)"/>
+            <text x="641" y="222" text-anchor="middle" font-size="11.5" fill="#5261c5">AI 驱动</text>
+            <text x="641" y="288" text-anchor="middle" font-size="11.5" fill="#5261c5">策略配置</text>
+
+            <!-- 环上胶囊 -->
+            <g font-size="13" font-weight="600" fill="#fff" text-anchor="middle">
+              <rect x="236" y="94" width="88" height="30" rx="15" fill="#5261c5"/><text x="280" y="114">总览</text>
+              <rect x="122" y="375" width="88" height="30" rx="15" fill="#5261c5"/><text x="166" y="395">持仓</text>
+              <rect x="300" y="375" width="104" height="30" rx="15" fill="#5261c5"/><text x="352" y="395">基金详情</text>
+              <rect x="746" y="94" width="108" height="30" rx="15" fill="#5261c5"/><text x="800" y="114">AI 分析</text>
+              <rect x="642" y="375" width="88" height="30" rx="15" fill="#5261c5"/><text x="686" y="395">设置</text>
+              <rect x="846" y="375" width="88" height="30" rx="15" fill="#5261c5"/><text x="890" y="395">备份</text>
+            </g>
+
+            <!-- 环内主标题 -->
+            <text x="280" y="246" text-anchor="middle" font-size="30" font-weight="800" fill="#3d49b8">管理</text>
+            <text x="280" y="274" text-anchor="middle" font-size="12" fill="#9aa3dd">Manage</text>
+            <text x="800" y="246" text-anchor="middle" font-size="30" font-weight="800" fill="#3d49b8">智能</text>
+            <text x="800" y="274" text-anchor="middle" font-size="12" fill="#9aa3dd">AI &amp; Service</text>
+
+            <!-- 外侧注解 -->
+            <text x="118" y="254" text-anchor="end" font-size="12" fill="#9aa3dd">资产全貌</text>
+            <text x="962" y="254" text-anchor="start" font-size="12" fill="#9aa3dd">安全兜底</text>
+
+            <!-- 关键词 -->
+            <text x="146" y="527" font-size="15" font-weight="800" fill="#3d49b8">▸ 关键词</text>
+            <g font-size="13" font-weight="600" fill="#fff" text-anchor="middle">
+              <rect x="240" y="504" width="96" height="32" rx="16" fill="#5261c5"/><text x="288" y="525">数据契约</text>
+              <rect x="352" y="504" width="132" height="32" rx="16" fill="#5261c5"/><text x="418" y="525">官方净值标蓝</text>
+              <rect x="500" y="504" width="112" height="32" rx="16" fill="#5261c5"/><text x="556" y="525">估值一律灰</text>
+              <rect x="628" y="504" width="96" height="32" rx="16" fill="#5261c5"/><text x="676" y="525">云端备份</text>
+              <rect x="740" y="504" width="112" height="32" rx="16" fill="#5261c5"/><text x="796" y="525">全态可演示</text>
+            </g>
+          </svg>
+          <figcaption>五大视图 + 全局入口；贯穿能力：<strong>云端账户同步 · 自动/手动备份恢复 · 实时估值与净值补检 · 第三方持仓导入 · QDII 滞后标注</strong>。</figcaption>
+        </figure>
+
+        <div class="map-detail">
+          <div><h4>① 总览</h4><ul>
+            <li>KPI：总资产 / 昨日 / 今日 / 持有 / 累计</li>
+            <li>行情指数网格（60s 自动刷新）</li>
+            <li>今日操作建议（AI 总结 + 分基金）</li>
+            <li>账户管理：编辑 / 多选 / 新增账户</li>
+            <li>子账户：新建 / 删除 / 拆分 / 移动</li>
+          </ul></div>
+          <div><h4>② 持仓</h4><ul>
+            <li>账户 Tab / 子账户 Tab（含返回父账户）</li>
+            <li>持仓列表：今日 / 持有 / 金额 / 占比</li>
+            <li>净值徽章：蓝=官方净值；灰=估值</li>
+            <li>排序 / 自定义表头（显隐+顺序）</li>
+            <li>增加基金 / 详情抽屉 / 父账户基金</li>
+          </ul></div>
+          <div><h4>③ AI 分析</h4><ul>
+            <li>提问 / 调仓指令 / 一键诊断</li>
+            <li>思考过程面板（分步状态可展开）</li>
+            <li>组合配置比例条</li>
+            <li>投资策略方针展示（空态引导）</li>
+            <li>今日具体基金操作建议表</li>
+          </ul></div>
+          <div><h4>④ 设置</h4><ul>
+            <li>AI 引擎：大模型 / 本地规则引擎</li>
+            <li>第三方同步：养基宝扫码 / 小倍短信</li>
+            <li>投资策略方针编辑（云端同步）</li>
+            <li>AI 分析授权：只读 Token</li>
+            <li>危险区：清空并恢复默认</li>
+          </ul></div>
+          <div><h4>⑤ 全局（•••）</h4><ul>
+            <li>登录 / 注册 / 账号弹窗</li>
+            <li>导出数据（全部 / 仅策略）</li>
+            <li>导入数据（全量替换 / 策略合并）</li>
+            <li>恢复默认 / 退出登录</li>
+            <li>备份管理（≤5 份云端快照）</li>
+          </ul></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <span class="block-num">02</span>
+        <h2 class="grad">完整页面清单</h2>
+        <span class="block-en">Pages &amp; Modals</span>
+        <p>共 14 个页面 / 弹层。桌面端优先，≤760px 自动切换移动布局，与生产一致。</p>
+      </div>
+      <div class="block-body">
+        <p class="intro">每一行都对应一个可交互的完整状态集：入口、核心内容、形态。</p>
+        <div class="table-scroll">
+          <table class="page-table">
+            <thead><tr><th style="width:18%">页面</th><th style="width:24%">入口</th><th>核心内容与交互</th><th style="width:12%">形态</th></tr></thead>
+            <tbody>
+              <tr><td>总览</td><td>顶栏 Tab「总览」</td><td>KPI×5 · 行情网格 · 今日操作建议 · 账户管理（编辑态含勾选/新增/子账户/拆分/移动/删除）</td><td>页面</td></tr>
+              <tr><td>持仓</td><td>顶栏 Tab「持仓」/ 点账户卡</td><td>账户分段 · 子账户 Tab · 持仓列表 · 净值徽章三态 · 排序 · 抽屉入口 · 空态</td><td>页面</td></tr>
+              <tr><td>基金详情抽屉</td><td>持仓页点基金行</td><td>历史净值（1/3/6月·1年 Tab）· 历史业绩 · 前十大持仓（报告期标注+来源徽标+更新）· 交易记录 · 校准 · 修改持仓</td><td>右侧滑出</td></tr>
+              <tr><td>AI分析</td><td>顶栏 Tab「AI分析」</td><td>提问（缓存回显/错误回显）· 调仓指令确认执行 · 诊断（思考面板分步推进/失败中断）· 配置比例 · 策略 · 操作建议表</td><td>页面</td></tr>
+              <tr><td>设置</td><td>顶栏 Tab「设置」</td><td>AI 引擎（切换/拉模型/连通测试）· 第三方同步（扫码/短信/同步/覆盖重导/退出）· 策略编辑 · 分析授权 Token · 危险区（均可折叠）</td><td>页面</td></tr>
+              <tr><td>登录/注册弹窗</td><td>•••→登录/注册</td><td>表单校验 · 登录中 · 错误提示 · 成功 → 恢复遮罩（waitForAccountRestore）→ 进入页面</td><td>模态</td></tr>
+              <tr><td>账号弹窗</td><td>已登录 •••→邮箱</td><td>立即同步 · 恢复本地（danger 确认）· 最近 5 条备份内联（恢复/删除，均有 danger 确认）</td><td>模态</td></tr>
+              <tr><td>••• 数据菜单</td><td>右上角 •••</td><td>登录/账号 · 导出（全部/策略 Tab）· 导入 · 恢复默认（danger）· 退出登录（danger）</td><td>下拉</td></tr>
+              <tr><td>增加基金</td><td>持仓页「增加基金」</td><td>代码搜索 · 加载中 · 未找到/未收录错误 · 确认添加 · 重复提示</td><td>模态</td></tr>
+              <tr><td>自定义表头</td><td>持仓页「自定义表头」</td><td>列显隐 + 顺序调整</td><td>模态</td></tr>
+              <tr><td>修改持仓编辑器</td><td>抽屉「修改持仓」</td><td>金额编辑 · 交易记录增删 · 校验</td><td>模态</td></tr>
+              <tr><td>第三方登录</td><td>设置→第三方</td><td>养基宝二维码轮询 / 小倍短信 60s 倒计时 + 验证码错误态</td><td>模态/内联</td></tr>
+              <tr><td>确认弹窗</td><td>全部危险操作</td><td>恢复默认 / 删除备份 / 覆盖重导 / 退出第三方 / 退出登录 / 删除账户等</td><td>danger 模态</td></tr>
+              <tr><td>设计说明（本页）</td><td>原型面板「设计说明 ›」</td><td>功能地图 / 页面清单 / 跳转图 / 4 条核心流程</td><td>页面</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <span class="block-num">03</span>
+        <h2 class="grad">页面跳转关系</h2>
+        <span class="block-en">Information Architecture</span>
+        <p>实线 = 常规跳转；虚线 = 全局入口可达。</p>
+      </div>
+      <div class="block-body">
+        <p class="intro">信息架构刻意压扁：任何弹层距主视图不超过两跳，危险操作全部收敛到统一的 danger 确认。</p>
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 500" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs><marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#5261c5"/></marker></defs>
+            <g font-size="13" font-weight="600">
+              <rect x="60" y="40" width="130" height="40" rx="20" fill="#5261c5"/><text x="125" y="65" text-anchor="middle" fill="#fff">总览</text>
+              <rect x="430" y="40" width="130" height="40" rx="20" fill="#5261c5"/><text x="495" y="65" text-anchor="middle" fill="#fff">持仓</text>
+              <rect x="800" y="40" width="130" height="40" rx="20" fill="#5261c5"/><text x="865" y="65" text-anchor="middle" fill="#fff">AI分析</text>
+              <rect x="800" y="150" width="130" height="40" rx="20" fill="#5261c5"/><text x="865" y="175" text-anchor="middle" fill="#fff">设置</text>
+            </g>
+            <g font-size="12" fill="#454a68">
+              <rect x="60" y="150" width="130" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="125" y="175" text-anchor="middle">账户管理区</text>
+              <rect x="430" y="150" width="130" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="495" y="175" text-anchor="middle">账户/子账户 Tab</text>
+              <rect x="245" y="255" width="160" height="42" rx="21" fill="#e9edfb" stroke="#5261c5"/><text x="325" y="281" text-anchor="middle" fill="#3d49b8" font-weight="600">基金详情抽屉</text>
+              <rect x="245" y="355" width="160" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="325" y="381" text-anchor="middle">增加基金弹窗</text>
+              <rect x="430" y="355" width="160" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="510" y="381" text-anchor="middle">自定义表头</text>
+              <rect x="640" y="355" width="160" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="720" y="381" text-anchor="middle">修改持仓编辑器</text>
+              <rect x="60" y="355" width="150" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="135" y="381" text-anchor="middle">登录/注册弹窗</text>
+              <rect x="60" y="445" width="150" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="135" y="471" text-anchor="middle">账号弹窗+备份</text>
+              <rect x="800" y="255" width="170" height="42" rx="21" fill="#e9edfb" stroke="#5261c5"/><text x="885" y="281" text-anchor="middle" fill="#3d49b8" font-weight="600">••• 数据菜单</text>
+              <rect x="800" y="355" width="170" height="42" rx="21" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="885" y="381" text-anchor="middle">第三方登录弹窗</text>
+              <rect x="800" y="445" width="170" height="42" rx="21" fill="#fff1f0" stroke="#ff3b30"/><text x="885" y="471" text-anchor="middle" fill="#d92c2b">危险操作确认</text>
+            </g>
+            <g stroke="#5261c5" fill="none" marker-end="url(#a2)">
+              <line x1="190" y1="60" x2="430" y2="60"/><line x1="430" y1="80" x2="190" y2="80"/>
+              <line x1="560" y1="80" x2="800" y2="60"/><line x1="840" y1="80" x2="860" y2="150"/>
+              <line x1="125" y1="80" x2="125" y2="150"/><line x1="495" y1="80" x2="495" y2="150"/>
+              <line x1="430" y1="190" x2="405" y2="255"/><line x1="325" y1="297" x2="325" y2="355"/>
+              <line x1="470" y1="297" x2="480" y2="355"/><line x1="405" y1="276" x2="640" y2="376"/>
+              <line x1="125" y1="80" x2="135" y2="355"/><line x1="135" y1="397" x2="135" y2="445"/>
+              <line x1="865" y1="82" x2="885" y2="255"/><line x1="885" y1="297" x2="885" y2="355"/>
+              <line x1="885" y1="397" x2="885" y2="445"/>
+            </g>
+            <g font-size="11" fill="#8f92a8">
+              <text x="255" y="52">点账户卡</text><text x="270" y="94">返回总览</text><text x="640" y="72">顶部导航</text><text x="845" y="120">顶部导航</text>
+              <text x="70" y="120">总览 Tab=全部</text><text x="500" y="120">分段切换</text><text x="408" y="230">点基金行</text>
+              <text x="300" y="330">增加基金</text><text x="455" y="330">表头自定义</text><text x="500" y="325">修改持仓</text>
+              <text x="70" y="330">•••→登录</text><text x="145" y="425">已登录→账号弹窗</text><text x="870" y="230">••• 按钮</text>
+              <text x="893" y="330">设置→第三方</text><text x="893" y="428">清空/退出前确认</text>
+            </g>
+            <g stroke="#5261c5" stroke-dasharray="5 4" fill="none" marker-end="url(#a2)"><line x1="190" y1="60" x2="800" y2="270"/></g>
+            <text x="380" y="120" font-size="11" fill="#5261c5">••• 全局可达（登录/导出/导入/恢复默认）</text>
+          </svg>
+        </figure>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <span class="block-num">04</span>
+        <h2 class="grad">核心业务流程</h2>
+        <span class="block-en">Core Flows</span>
+        <p>四条主流程覆盖：身份与数据安全、估值口径、备份恢复、第三方数据源。</p>
+      </div>
+      <div class="block-body">
+
+        <p class="flow-label">流程 ① 登录 / 注册 / 退出 / 云端恢复</p>
+        <p class="flow-sub">恢复闸门 + 退出自动备份，保证任何时序下数据不丢</p>
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs><marker id="a3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d96cf"/></marker></defs>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="40" width="150" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="95" y="64" text-anchor="middle">点击登录/注册</text>
+              <rect x="210" y="40" width="160" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="290" y="64" text-anchor="middle">表单校验（邮箱/密码）</text>
+              <rect x="410" y="40" width="150" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="485" y="64" text-anchor="middle">提交「登录中…」</text>
+              <rect x="600" y="22" width="110" height="34" rx="17" fill="#e8f8ee" stroke="#34a853"/><text x="655" y="44" text-anchor="middle" fill="#1e7e3e">成功</text>
+              <rect x="600" y="70" width="110" height="34" rx="17" fill="#fff1f0" stroke="#ff3b30"/><text x="655" y="92" text-anchor="middle" fill="#d92c2b">失败→错误提示</text>
+              <rect x="750" y="22" width="170" height="34" rx="17" fill="#e8f8ee" stroke="#34a853"/><text x="835" y="44" text-anchor="middle" fill="#1e7e3e">waitForAccountRestore</text>
+              <rect x="950" y="22" width="110" height="34" rx="17" fill="#5261c5"/><text x="1005" y="44" text-anchor="middle" fill="#fff">进入页面</text>
+              <rect x="750" y="70" width="170" height="34" rx="17" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="835" y="92" text-anchor="middle">恢复：账户+策略+持仓</text>
+              <rect x="950" y="70" width="110" height="34" rx="17" fill="#e8f8ee" stroke="#34a853"/><text x="1005" y="92" text-anchor="middle" fill="#1e7e3e">SYNC_READY</text>
+            </g>
+            <g stroke="#8d96cf" fill="none" marker-end="url(#a3)">
+              <line x1="170" y1="60" x2="210" y2="60"/><line x1="370" y1="60" x2="410" y2="60"/><line x1="560" y1="60" x2="600" y2="40"/>
+              <line x1="710" y1="40" x2="750" y2="40"/><line x1="920" y1="40" x2="950" y2="40"/><line x1="710" y1="88" x2="750" y2="88"/><line x1="920" y1="88" x2="950" y2="88"/>
+            </g>
+            <g stroke="#ff3b30" stroke-dasharray="5 4" fill="none" marker-end="url(#a3)"><line x1="655" y1="56" x2="655" y2="70"/></g>
+            <text x="663" y="70" font-size="10.5" fill="#d92c2b">密码错误/网络异常</text>
+            <g font-size="11.5" fill="#6b6f8a">
+              <text x="20" y="140">恢复闸门：恢复完成前 cloudSyncReady=false，本地编辑只落 localStorage，绝不 PUT 云端；超时 8s 兜底放行不阻塞登录。</text>
+              <text x="20" y="158">退出登录：先 backupToCloud（9s 上限）→ clearLocalData 清本地 → 回到本地模式。</text>
+            </g>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="185" width="150" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="95" y="209" text-anchor="middle">退出登录（danger 确认）</text>
+              <rect x="260" y="185" width="210" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="365" y="209" text-anchor="middle">退出前自动备份（9s 上限）</text>
+              <rect x="510" y="185" width="200" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="610" y="209" text-anchor="middle">clearLocalData 清本地</text>
+              <rect x="750" y="185" width="180" height="40" rx="20" fill="#5261c5"/><text x="840" y="209" text-anchor="middle" fill="#fff">回到本地模式</text>
+            </g>
+            <g stroke="#8d96cf" fill="none" marker-end="url(#a3)"><line x1="170" y1="205" x2="260" y2="205"/><line x1="470" y1="205" x2="510" y2="205"/><line x1="710" y1="205" x2="750" y2="205"/></g>
+            <g font-size="11.5" fill="#6b6f8a"><text x="20" y="262">备份快照 v2：含 syncAccounts（同步账户持仓事实），恢复=真正历史恢复；旧快照自动回退「历史策略+当前持仓重建」，完全兼容。</text></g>
+          </svg>
+        </figure>
+
+        <p class="flow-label">流程 ② 实时估值与净值补检</p>
+        <p class="flow-sub">徽章口径契约：颜色即数据可信度，L4 数据呈现契约</p>
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs><marker id="a4" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d96cf"/></marker></defs>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="40" width="170" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="105" y="64" text-anchor="middle">打开网站 / 进入持仓</text>
+              <rect x="230" y="40" width="200" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="330" y="64" text-anchor="middle">估值队列（优先 · 并发 6）</text>
+              <rect x="470" y="40" width="190" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="565" y="64" text-anchor="middle">队列空闲后净值补检</text>
+              <rect x="700" y="22" width="170" height="34" rx="17" fill="#e8f8ee" stroke="#34a853"/><text x="785" y="44" text-anchor="middle" fill="#1e7e3e">已有今日净值 → 跳过</text>
+              <rect x="700" y="70" width="170" height="34" rx="17" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="785" y="92" text-anchor="middle">缺失 → deep 兜底拉取</text>
+              <rect x="910" y="46" width="150" height="40" rx="20" fill="#5261c5"/><text x="985" y="70" text-anchor="middle" fill="#fff">全部确认零请求收敛</text>
+            </g>
+            <g stroke="#8d96cf" fill="none" marker-end="url(#a4)">
+              <line x1="190" y1="60" x2="230" y2="60"/><line x1="430" y1="60" x2="470" y2="60"/><line x1="660" y1="60" x2="700" y2="40"/><line x1="660" y1="60" x2="700" y2="88"/><line x1="870" y1="60" x2="910" y2="64"/>
+            </g>
+            <text x="20" y="116" font-size="11.5" fill="#6b6f8a">节流：20 分钟周期 · 切账户 5 分钟；估值等待上限 120s（估值第一优先级，净值补全 10 分钟内完成即可）。</text>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="140" width="240" height="56" rx="20" fill="#5261c5"/><text x="140" y="163" text-anchor="middle" fill="#fff" font-weight="700">徽章口径（绝对规则）</text><text x="140" y="181" text-anchor="middle" fill="#cdd3f2" font-size="11">L4 数据呈现契约</text>
+              <rect x="280" y="140" width="230" height="56" rx="20" fill="#e9edfb" stroke="#5261c5"/><text x="395" y="163" text-anchor="middle" fill="#3d49b8" font-weight="700">蓝色徽章 = 官方确认净值</text><text x="395" y="181" text-anchor="middle" fill="#6b6f8a" font-size="11">仅此一种标蓝</text>
+              <rect x="530" y="140" width="230" height="56" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="645" y="163" text-anchor="middle" fill="#2b2d42" font-weight="700">灰色徽章 = 全部估值类</text><text x="645" y="181" text-anchor="middle" fill="#6b6f8a" font-size="11">小倍 / 养基宝 / 本地 / 滞后</text>
+              <rect x="780" y="140" width="250" height="56" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="905" y="163" text-anchor="middle" fill="#2b2d42" font-weight="700">今日收益与徽章严格同源</text><text x="905" y="181" text-anchor="middle" fill="#6b6f8a" font-size="11">净值涨跌幅 或 今日估值</text>
+            </g>
+            <g font-size="11.5" fill="#6b6f8a">
+              <text x="20" y="238">QDII 规则：净值披露滞后（T+1/T+2），按真实数据日期展示（如「净值 1113」），绝不冒充今日；STALE 严禁标蓝。</text>
+              <text x="20" y="258">持仓报告期：达到最新披露期 → 绿色「2026-09-30（最新）」；未达 → 琥珀色「数据日期（非最新，数据源尚未披露）」。</text>
+              <text x="20" y="278">演示对照：019633 = 今日官方净值（蓝）· 008702 = 昨日净值+今日估值（灰）· 270042 = QDII 滞后 11-13（灰）。</text>
+            </g>
+          </svg>
+        </figure>
+
+        <p class="flow-label">流程 ③ 自动/手动备份与恢复</p>
+        <p class="flow-sub">快照滚动 + 二次确认 + 409 防误覆盖</p>
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 310" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs><marker id="a5" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d96cf"/></marker></defs>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="40" width="170" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="105" y="64" text-anchor="middle">登录态 + 数据变更</text>
+              <rect x="230" y="40" width="210" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="335" y="64" text-anchor="middle">自动备份：退出前 / 定时</text>
+              <rect x="480" y="40" width="180" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="570" y="64" text-anchor="middle">手动：立即同步/备份</text>
+              <rect x="700" y="40" width="180" height="40" rx="20" fill="#5261c5"/><text x="790" y="64" text-anchor="middle" fill="#fff">云端快照（≤5 份滚动）</text>
+              <rect x="920" y="40" width="140" height="40" rx="20" fill="#e8f8ee" stroke="#34a853"/><text x="990" y="64" text-anchor="middle" fill="#1e7e3e">快照 v2 含持仓</text>
+              <rect x="20" y="120" width="170" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="105" y="144" text-anchor="middle">备份管理列表</text>
+              <rect x="230" y="120" width="200" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="330" y="144" text-anchor="middle">恢复 → 二次确认（danger）</text>
+              <rect x="470" y="120" width="210" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="575" y="144" text-anchor="middle">替换本地账户数据</text>
+              <rect x="720" y="120" width="180" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="810" y="144" text-anchor="middle">同步账户壳重建</text>
+              <rect x="940" y="120" width="120" height="40" rx="20" fill="#e8f8ee" stroke="#34a853"/><text x="1000" y="144" text-anchor="middle" fill="#1e7e3e">回填历史持仓</text>
+              <rect x="20" y="200" width="170" height="40" rx="20" fill="#fff1f0" stroke="#ff3b30"/><text x="105" y="224" text-anchor="middle" fill="#d92c2b">删除 → 二次确认</text>
+              <rect x="230" y="200" width="220" height="40" rx="20" fill="#fff8e6" stroke="#b58105"/><text x="340" y="224" text-anchor="middle" fill="#8a6200">未登录 → 提示先登录</text>
+              <rect x="490" y="200" width="240" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="610" y="224" text-anchor="middle">导入数据（本地 JSON）→ 确认替换</text>
+              <rect x="770" y="200" width="260" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="900" y="224" text-anchor="middle">策略专用导入 → 仅合并 strategy</text>
+            </g>
+            <g stroke="#8d96cf" fill="none" marker-end="url(#a5)">
+              <line x1="190" y1="60" x2="230" y2="60"/><line x1="440" y1="60" x2="480" y2="60"/><line x1="660" y1="60" x2="700" y2="60"/><line x1="880" y1="60" x2="920" y2="60"/>
+              <line x1="190" y1="140" x2="230" y2="140"/><line x1="430" y1="140" x2="470" y2="140"/><line x1="680" y1="140" x2="720" y2="140"/><line x1="900" y1="140" x2="940" y2="140"/>
+              <line x1="105" y1="160" x2="105" y2="200"/><line x1="330" y1="160" x2="340" y2="200"/><line x1="610" y1="160" x2="610" y2="200" stroke-dasharray="5 4"/><line x1="900" y1="160" x2="900" y2="200" stroke-dasharray="5 4"/>
+            </g>
+            <text x="618" y="188" font-size="10.5" fill="#8f92a8">•••菜单</text><text x="906" y="188" font-size="10.5" fill="#8f92a8">•••菜单</text>
+            <g font-size="11.5" fill="#6b6f8a"><text x="20" y="280">防误覆盖：云端已有账户数据时，PUT 空/缺失账户状态 → 409 拒绝；Web 精简形态按字段增量合并，绝不整包覆盖。</text></g>
+          </svg>
+        </figure>
+
+        <p class="flow-label">流程 ④ 第三方数据源同步</p>
+        <p class="flow-sub">估值源分账户记忆，auto 双源并行先到先得</p>
+        <figure class="diagram">
+          <svg viewBox="0 0 1080 300" xmlns="http://www.w3.org/2000/svg" font-family="-apple-system,'Helvetica Neue','PingFang SC',Arial,sans-serif">
+            <defs><marker id="a6" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#8d96cf"/></marker></defs>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="40" width="160" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="100" y="64" text-anchor="middle">设置 → 第三方同步</text>
+              <rect x="220" y="40" width="180" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="310" y="64" text-anchor="middle">养基宝：扫码登录（轮询）</text>
+              <rect x="440" y="40" width="200" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="540" y="64" text-anchor="middle">小倍养基：手机号+短信（60s）</text>
+              <rect x="680" y="40" width="180" height="40" rx="20" fill="#e8f8ee" stroke="#34a853"/><text x="770" y="64" text-anchor="middle" fill="#1e7e3e">已连接（最后同步时间）</text>
+              <rect x="900" y="40" width="160" height="40" rx="20" fill="#5261c5"/><text x="980" y="64" text-anchor="middle" fill="#fff">同步持仓 / 覆盖重导</text>
+              <rect x="220" y="120" width="180" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="310" y="144" text-anchor="middle">生成同步账户（sync）</text>
+              <rect x="440" y="120" width="200" height="40" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="540" y="144" text-anchor="middle">估值自动走第三方源</text>
+              <rect x="680" y="120" width="180" height="40" rx="20" fill="#fff1f0" stroke="#ff3b30"/><text x="770" y="144" text-anchor="middle" fill="#d92c2b">退出登录 → 断开</text>
+            </g>
+            <g stroke="#8d96cf" fill="none" marker-end="url(#a6)">
+              <line x1="180" y1="60" x2="220" y2="60"/><line x1="400" y1="60" x2="440" y2="60"/><line x1="640" y1="60" x2="680" y2="60"/><line x1="860" y1="60" x2="900" y2="60"/>
+              <line x1="310" y1="80" x2="310" y2="120"/><line x1="540" y1="80" x2="540" y2="120"/><line x1="760" y1="80" x2="770" y2="120"/>
+            </g>
+            <g font-size="12" fill="#2b2d42">
+              <rect x="20" y="195" width="240" height="52" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="140" y="216" text-anchor="middle" font-weight="700">估值源切换（分账户记忆）</text><text x="140" y="234" text-anchor="middle" fill="#6b6f8a" font-size="11">auto / 小倍养基 / 养基宝</text>
+              <rect x="300" y="195" width="240" height="52" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="420" y="216" text-anchor="middle" font-weight="700">auto = 双第三方并行</text><text x="420" y="234" text-anchor="middle" fill="#6b6f8a" font-size="11">先到先得，失败落本地引擎</text>
+              <rect x="580" y="195" width="220" height="52" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="690" y="216" text-anchor="middle" font-weight="700">切换后仅刷新可见行</text><text x="690" y="234" text-anchor="middle" fill="#6b6f8a" font-size="11">带版本守卫防串写</text>
+              <rect x="840" y="195" width="200" height="52" rx="20" fill="#f1f3fc" stroke="rgba(82,97,197,.16)"/><text x="940" y="216" text-anchor="middle" font-weight="700">汇总 Toast 三态</text><text x="940" y="234" text-anchor="middle" fill="#6b6f8a" font-size="11">成功 / 暂无 / 失败</text>
+            </g>
+            <g stroke="#8d96cf" stroke-dasharray="5 4" fill="none" marker-end="url(#a6)">
+              <line x1="260" y1="247" x2="300" y2="222"/><line x1="520" y1="247" x2="580" y2="222"/><line x1="790" y1="247" x2="840" y2="222"/>
+            </g>
+            <g font-size="11.5" fill="#6b6f8a"><text x="20" y="282">演示：养基宝默认已连接（生成「养基宝同步」账户）；小倍验证码 112233；退出第三方后同步账户保留、估值回落本地引擎。</text></g>
+          </svg>
+        </figure>
+
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <span class="block-num">05</span>
+        <h2 class="grad">颜色契约与状态体验</h2>
+        <span class="block-en">Color Contract &amp; States</span>
+        <p>颜色不是装饰，是数据可信度的语义系统。</p>
+      </div>
+      <div class="block-body">
+        <p class="intro">整套界面只有一种颜色被允许表达「已确认的事实」——蓝。其余一切估值、预估、滞后数据一律灰显，杜绝任何误导用户决策的可能。</p>
+        <ul class="legend">
+          <li><i style="background:#0071e3"></i>官方确认净值（唯一标蓝）</li>
+          <li><i style="background:#86868b"></i>估值类（一律灰）</li>
+          <li><i style="background:#d92c2b"></i>涨 / 红</li>
+          <li><i style="background:#1e7e3e"></i>跌 / 绿</li>
+          <li><i style="background:#b58105"></i>滞后 / 警示</li>
+          <li><i style="background:#ff3b30"></i>危险操作</li>
+        </ul>
+        <div class="note">
+          <strong>可现场验证：</strong>右下角「⚙ 原型」面板可实时切换数据场景（正常 / 空数据 / 接口故障）、网络延迟（即时 / 正常 / 慢速）与网络故障开关，并支持一键登录演示账号。所有页面的加载、空数据、错误、成功反馈均可实际触发体验——不是贴图，是真实的边界状态设计。
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="cta">
+    <div>
+      <h2 class="grad">体验产品</h2>
+      <p>网站有30s冷启动，稍等片刻。</p>
+    </div>
+    <a class="cta-button" href="https://genius-trader.onrender.com" target="_blank" rel="noreferrer">立即体验</a>
+  </footer>
+
+</body>
+</html>
