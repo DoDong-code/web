@@ -14,6 +14,16 @@ local-assets/work/projects/project-01/gift-collection.mp4
 local-assets/work/projects/project-02/ui-motion.mp4
 local-assets/work/projects/project-06/dog-demo.mp4
 local-assets/work/projects/project-07/live-gift-2020.mp4
+local-assets/work/projects/project-08/01.mp4
+local-assets/work/projects/project-08/02-1.mp4
+local-assets/work/projects/project-08/02.mp4
+local-assets/work/projects/project-08/03.mp4
+local-assets/work/projects/project-08/04.mp4
+local-assets/work/projects/project-08/05.mp4
+local-assets/work/projects/project-08/06.mp4
+local-assets/work/projects/project-08/07.mp4
+local-assets/work/projects/project-08/08.mp4
+local-assets/work/projects/project-08/co-driver.mp4
 motion-archive/animated/1英语 粉盒.webp
 motion-archive/animated/1英语 红星.webp
 motion-archive/animated/1英语 绿星.webp
@@ -176,6 +186,7 @@ work/covers/project4-cover-640.webp
 work/covers/project5-cover-640.webp
 work/covers/project6-cover-640.webp
 work/covers/project7-cover-640.webp
+work/covers/project8-cover-640.webp
 work/covers/reference-project1-640.webp
 work/posters/dog-demo.webp
 work/posters/gift-collection.webp
@@ -301,3 +312,28 @@ work/projects/project-07/gift-extra-1.webp
 work/projects/project-07/gift-extra-2.webp
 work/projects/project-07/gift-extra-3.webp
 work/projects/project-07/gift-extra-4.webp
+work/projects/project-08/che-00-1280.webp
+work/projects/project-08/che-00-1920.webp
+work/projects/project-08/che-00-640.webp
+work/projects/project-08/che-00-960.webp
+work/projects/project-08/che-00.png
+work/projects/project-08/che-02-1280.webp
+work/projects/project-08/che-02-1920.webp
+work/projects/project-08/che-02-640.webp
+work/projects/project-08/che-02-960.webp
+work/projects/project-08/che-02.png
+work/projects/project-08/che-03-1280.webp
+work/projects/project-08/che-03-1920.webp
+work/projects/project-08/che-03-640.webp
+work/projects/project-08/che-03-960.webp
+work/projects/project-08/che-03.png
+work/projects/project-08/che-05-1280.webp
+work/projects/project-08/che-05-1920.webp
+work/projects/project-08/che-05-640.webp
+work/projects/project-08/che-05-960.webp
+work/projects/project-08/che-05.png
+work/projects/project-08/che-06-1280.webp
+work/projects/project-08/che-06-1920.webp
+work/projects/project-08/che-06-640.webp
+work/projects/project-08/che-06-960.webp
+work/projects/project-08/che-06.png

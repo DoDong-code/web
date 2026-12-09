@@ -204,6 +204,26 @@ const project7DetailImages = [
   '/work/projects/project-07/gift-011.webp',
 ];
 
+type ProjectDetailMedia = { kind: 'video'; src: string } | { kind: 'image'; src: string };
+
+// 汽车 3D：除封面外全部素材按文件数字序号排列（01.mp4 作为详情头图视频，不重复列入）。
+const project8DetailMedia: ProjectDetailMedia[] = [
+  { kind: 'video', src: localAsset('work/projects/project-08/02-1.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/02.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/03.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/04.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/05.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/06.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/07.mp4') },
+  { kind: 'video', src: localAsset('work/projects/project-08/08.mp4') },
+  { kind: 'image', src: '/work/projects/project-08/che-00.png' },
+  { kind: 'image', src: '/work/projects/project-08/che-02.png' },
+  { kind: 'image', src: '/work/projects/project-08/che-03.png' },
+  { kind: 'image', src: '/work/projects/project-08/che-05.png' },
+  { kind: 'image', src: '/work/projects/project-08/che-06.png' },
+  { kind: 'video', src: localAsset('work/projects/project-08/co-driver.mp4') },
+];
+
 const projects = [
   {
     title: '多多视频-直播礼物',
@@ -280,6 +300,17 @@ const projects = [
     video: cosAsset('portfolio/project7-detail/live-gift-2020.mp4'),
     detailImages: project7DetailImages,
   },
+  {
+    title: '汽车 3D',
+    tag: '3D动效',
+    category: '3D Motion',
+    year: '2026',
+    image: homeAsset('gallery/project8-cover-640.webp'),
+    hasVideo: true,
+    desc: '汽车 3D 视觉与动效设计，覆盖整车渲染、多场景镜头动画与细节质感展示。',
+    video: cdnAsset(localAsset('work/projects/project-08/01.mp4')),
+    detailMedia: project8DetailMedia,
+  },
 ];
 
 const heroGalleryItems = projects.map((project, projectIndex) => ({
@@ -289,6 +320,13 @@ const heroGalleryItems = projects.map((project, projectIndex) => ({
   hoverGif: 'hoverGif' in project ? project.hoverGif : undefined,
   projectIndex,
 }));
+
+// 详情画廊统一取媒体列表：project-08 用 detailMedia（视频/图片混排），其余项目由 detailImages 派生。
+const getDetailMedia = (project: (typeof projects)[number]): ProjectDetailMedia[] => {
+  if ('detailMedia' in project && project.detailMedia) return project.detailMedia;
+  return project.detailImages.map((src) => ({ kind: 'image' as const, src }));
+};
+
 
 const strengths = [
   {
@@ -1142,17 +1180,29 @@ export default function App() {
                   />
                 </motion.figure>
               )}
-              {selectedProject.detailImages.map((image, index) => (
-                <motion.figure
-                  key={`${selectedProject.title}-${image}`}
-                  initial={{ opacity: 0, y: 36 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-100px' }}
-                  transition={{ duration: 0.5, delay: index * 0.04 }}
-                >
-                  <img src={optimizedImageSrc(image)} srcSet={optimizedImageSrcSet(image, true)} sizes="(max-width: 720px) 100vw, 50vw" alt={`${selectedProject.title} 详情 ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" />
-                </motion.figure>
-              ))}
+              {getDetailMedia(selectedProject).map((media, index) =>
+                media.kind === 'video' ? (
+                  <motion.figure
+                    key={`${selectedProject.title}-${media.src}`}
+                    initial={{ opacity: 0, y: 36 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-100px' }}
+                    transition={{ duration: 0.5, delay: index * 0.04 }}
+                  >
+                    <video controls preload="metadata" playsInline src={cdnAsset(media.src)} />
+                  </motion.figure>
+                ) : (
+                  <motion.figure
+                    key={`${selectedProject.title}-${media.src}`}
+                    initial={{ opacity: 0, y: 36 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-100px' }}
+                    transition={{ duration: 0.5, delay: index * 0.04 }}
+                  >
+                    <img src={optimizedImageSrc(media.src)} srcSet={optimizedImageSrcSet(media.src, true)} sizes="(max-width: 720px) 100vw, 50vw" alt={`${selectedProject.title} 详情 ${index + 1}`} loading={index === 0 ? 'eager' : 'lazy'} fetchPriority={index === 0 ? 'high' : 'auto'} decoding="async" />
+                  </motion.figure>
+                ),
+              )}
             </div>
 
             <div className="detail-footer">
