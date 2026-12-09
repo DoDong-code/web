@@ -226,6 +226,18 @@ const project8DetailMedia: ProjectDetailMedia[] = [
 
 const projects = [
   {
+    title: '基金网站-个人开发项目',
+    tag: '增长UI',
+    category: 'UI',
+    year: '2026',
+    image: homeAsset('gallery/project9-cover-640.webp'),
+    hasVideo: true,
+    desc: '基金投资工具网站的个人开发项目，从界面设计、交互流程到前端实现独立完成。',
+    video: cdnAsset(localAsset('work/projects/project-09/fund-site.mp4')),
+    docsEmbed: cdnAsset('/work/projects/project-09/docs.html'),
+    detailImages: [],
+  },
+  {
     title: '多多视频-直播礼物',
     tag: '3D动效',
     category: '3D Motion',
@@ -306,6 +318,7 @@ const projects = [
     category: '3D Motion',
     year: '2026',
     image: homeAsset('gallery/project8-cover-640.webp'),
+    hoverGif: homeAsset('hover-motion/che-gravel.webp'),
     hasVideo: true,
     desc: '汽车 3D 视觉与动效设计，覆盖整车渲染、多场景镜头动画与细节质感展示。',
     video: cdnAsset(localAsset('work/projects/project-08/01.mp4')),
@@ -1177,6 +1190,30 @@ export default function App() {
                     poster={optimizedVideoPoster(selectedProject.video)}
                     alt={selectedProject.title}
                     videoProps={{ controls: true, autoPlay: true, muted: true, loop: true, playsInline: true, preload: 'metadata' }}
+                  />
+                </motion.figure>
+              )}
+              {'docsEmbed' in selectedProject && selectedProject.docsEmbed && (
+                <motion.figure
+                  className="detail-docs"
+                  initial={{ opacity: 0, y: 36 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, margin: '-100px' }}
+                  transition={{ duration: 0.5 }}
+                >
+                  <iframe
+                    src={selectedProject.docsEmbed}
+                    title={`${selectedProject.title} 设计说明`}
+                    loading="lazy"
+                    onLoad={(event) => {
+                      // 同源时按文档实际高度撑开 iframe；跨域抛异常则保持 CSS 高度内部滚动。
+                      try {
+                        const doc = event.currentTarget.contentDocument;
+                        if (doc?.documentElement) event.currentTarget.style.height = `${doc.documentElement.scrollHeight}px`;
+                      } catch {
+                        /* cross-origin: keep CSS height */
+                      }
+                    }}
                   />
                 </motion.figure>
               )}

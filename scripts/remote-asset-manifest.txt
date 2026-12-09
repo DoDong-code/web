@@ -7,6 +7,7 @@ local-assets/motion-archive/报名界面待机.mp4
 local-assets/motion-archive/赛事转场动画.mp4
 local-assets/motion-archive/镜头1.mp4
 local-assets/work/hover-motion/board-28.gif
+local-assets/work/hover-motion/che-gravel.webp
 local-assets/work/hover-motion/gift-extra-2.gif
 local-assets/work/hover-motion/ui_motion_2.gif
 local-assets/work/hover-motion/ui_motion_6.gif
@@ -24,6 +25,7 @@ local-assets/work/projects/project-08/06.mp4
 local-assets/work/projects/project-08/07.mp4
 local-assets/work/projects/project-08/08.mp4
 local-assets/work/projects/project-08/co-driver.mp4
+local-assets/work/projects/project-09/fund-site.mp4
 motion-archive/animated/1英语 粉盒.webp
 motion-archive/animated/1英语 红星.webp
 motion-archive/animated/1英语 绿星.webp
@@ -187,6 +189,7 @@ work/covers/project5-cover-640.webp
 work/covers/project6-cover-640.webp
 work/covers/project7-cover-640.webp
 work/covers/project8-cover-640.webp
+work/covers/project9-cover-640.webp
 work/covers/reference-project1-640.webp
 work/posters/dog-demo.webp
 work/posters/gift-collection.webp
@@ -337,3 +340,4 @@ work/projects/project-08/che-06-1920.webp
 work/projects/project-08/che-06-640.webp
 work/projects/project-08/che-06-960.webp
 work/projects/project-08/che-06.png
+work/projects/project-09/docs.html
