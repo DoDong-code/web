@@ -19,3 +19,6 @@ public/motion-archive/*
 
 # Generated from public/ before every dev/build run, so it stays out of git.
 src/lib/assetHashMap.generated.ts
+
+# Temp scratch files (patch scripts, screenshots) - also excluded from Tailwind scan
+scripts/_tmp-*

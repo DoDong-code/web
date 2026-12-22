@@ -7,7 +7,7 @@ import TiltedPortraitCard from './components/TiltedPortraitCard';
 import Grainient from './components/Grainient';
 import MediaProgressLoader, { HoverPriorityMedia, ViewportAutoMedia } from './components/MediaProgressLoader';
 import JellyRadio from './components/JellyRadio';
-import { cdnAsset } from './lib/assetCdn';
+import { cdnAsset, USE_LOCAL_ASSETS } from './lib/assetCdn';
 // 设计说明页整页内联（?raw），iframe 用 srcDoc 渲染：不发独立请求，任何环境都不会被当作文件下载。
 import fundDocsHtml from './assets/fund-docs.html?raw';
 
@@ -229,8 +229,8 @@ const project8DetailMedia: ProjectDetailMedia[] = [
 const projects = [
   {
     title: '基金网站-个人开发项目',
-    tag: '增长UI',
-    category: 'UI',
+    tag: 'AI辅助',
+    category: 'AI',
     year: '2026',
     image: homeAsset('gallery/project9-cover-640.webp'),
     hasVideo: true,
@@ -328,6 +328,33 @@ const projects = [
   },
 ];
 
+// 主页右侧大屏展示（左文案 + 右预览动图播放器）：顺序由 heroShowcaseOrder 决定，
+// 大屏播放各项目的预览动图（hoverGif）；基金网站没有动图，用视频前 3s 截取的动图兜底。
+// 点大屏进项目详情。
+const heroShowcaseOrder = [2, 1, 0, 7, 8, 6];
+const fundHeroPreview = homeAsset('hover-motion/fund-site-preview.gif');
+
+// MOTION ARCHIVE 素材路径约定与 MotionMasonry 一致：本地开发读 /local-assets/motion-archive/，线上走 COS dist/motion-archive/。
+const archiveAsset = (file: string) =>
+  cdnAsset(USE_LOCAL_ASSETS ? `/local-assets/motion-archive/${file}` : `/motion-archive/${file}`);
+
+type HeroShowcaseEntry =
+  | { kind: 'project'; projectIndex: number; project: (typeof projects)[number]; title: string; media: string; poster: string }
+  | { kind: 'archive'; title: string; video: string; poster: string };
+
+const heroShowcase: HeroShowcaseEntry[] = [
+  ...heroShowcaseOrder.map((showcaseProjectIndex): HeroShowcaseEntry => {
+    const project = projects[showcaseProjectIndex];
+    const media = 'hoverGif' in project && project.hoverGif ? project.hoverGif : fundHeroPreview;
+    return { kind: 'project', projectIndex: showcaseProjectIndex, project, title: project.title, media, poster: project.image };
+  }),
+  // 第 7–9 位：MOTION ARCHIVE 的三个赛事视频，点击定位到该区块而非项目详情。
+  { kind: 'archive', title: '报名界面待机', video: archiveAsset('报名界面待机.mp4'), poster: archiveAsset('报名界面待机.jpg') },
+  { kind: 'archive', title: '红魔手机', video: archiveAsset('镜头1.mp4'), poster: archiveAsset('镜头1.jpg') },
+  { kind: 'archive', title: '赛事转场动画', video: archiveAsset('赛事转场动画.mp4'), poster: archiveAsset('赛事转场动画.jpg') },
+];
+
+
 const heroGalleryItems = projects.map((project, projectIndex) => ({
   image: project.image,
   text: project.title,
@@ -408,6 +435,21 @@ export default function App() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [wechatOpen, setWechatOpen] = useState(false);
   const [activeContact, setActiveContact] = useState<'email' | 'phone' | 'zcool' | 'wechat' | null>(null);
+  const [heroSlide, setHeroSlide] = useState(0);
+
+  const gotoHeroSlide = (delta: number) => {
+    setHeroSlide((current) => (current + delta + heroShowcase.length) % heroShowcase.length);
+  };
+
+  // 大屏卡片无操作时自动轮播：每次 slide 变化（含手动切换）重置 6s 计时
+  useEffect(() => {
+    const timer = window.setInterval(() => {
+      setHeroSlide((current) => (current + 1) % heroShowcase.length);
+    }, 6000);
+    return () => window.clearInterval(timer);
+  }, [heroSlide]);
+
+  const heroEntry = heroShowcase[heroSlide];
 
   const footerWechatRef = useRef<HTMLDivElement>(null);
   const workFilterRowRef = useRef<HTMLDivElement>(null);
@@ -839,21 +881,7 @@ export default function App() {
       </div>
 
       <section className="hero" id="top">
-        <link rel="preload" as="image" href={homeAsset('hero/home-hero.webp')} fetchPriority="high" />
-        <video
-          className="hero-video"
-          src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260622_204221_5339e40b-e73d-4ab0-9c65-79c18c66fd50.mp4"
-          poster={homeAsset('hero/home-hero.webp')}
-          autoPlay
-          muted
-          loop
-          playsInline
-          preload="metadata"
-          aria-hidden="true"
-        />
-        <div className="hero-scrim" />
-
-        <div className="hero-inner">
+        <div className="hero-inner hero-split">
           <div className="hero-copy">
             <div className="hero-top">
               <h1 aria-label="ZHAO WEIDONG PORTFOLIO">
@@ -893,6 +921,79 @@ export default function App() {
               </BorderGlow>
             </div>
           </div>
+          <div className="hero-showcase">
+            <button
+              type="button"
+              className="hero-showcase-stage"
+              onClick={() => {
+                if (heroEntry.kind === 'archive') {
+                  document.getElementById('motion-wall')?.scrollIntoView({ behavior: 'smooth' });
+                } else {
+                  setSelectedProject(heroEntry.project);
+                }
+              }}
+              aria-label={
+                heroEntry.kind === 'archive'
+                  ? `查看 MOTION ARCHIVE：${heroEntry.title}`
+                  : `查看项目详情：${heroEntry.title}`
+              }
+            >
+              {heroEntry.kind === 'archive' ? (
+                <video
+                  key={heroEntry.video}
+                  src={heroEntry.video}
+                  poster={heroEntry.poster}
+                  autoPlay
+                  muted
+                  loop
+                  playsInline
+                />
+              ) : (
+                <img
+                  key={heroEntry.media}
+                  src={optimizedImageSrc(heroEntry.media)}
+                  alt={heroEntry.title}
+                  draggable={false}
+                  decoding="async"
+                />
+              )}
+            </button>
+            <div className="hero-showcase-bar">
+              <div className="hero-showcase-caption">
+                <span className="hero-showcase-count">
+                  精选项目 {String(heroSlide + 1).padStart(2, '0')} / {String(heroShowcase.length).padStart(2, '0')}
+                </span>
+                <strong className="hero-showcase-title">{heroEntry.title}</strong>
+              </div>
+              <div className="hero-showcase-controls">
+                <button type="button" aria-label="上一个" onClick={() => gotoHeroSlide(-1)}>
+                  <ArrowLeft size={18} />
+                </button>
+                <button type="button" aria-label="下一个" onClick={() => gotoHeroSlide(1)}>
+                  <ArrowRight size={18} />
+                </button>
+              </div>
+            </div>
+            <div className="hero-showcase-thumbs" aria-label="精选项目视频缩略图">
+              {heroShowcase.map((showcaseItem, showcaseIndex) => (
+                <button
+                  key={showcaseItem.title}
+                  type="button"
+                  className={`hero-showcase-thumb${showcaseIndex === heroSlide ? ' is-active' : ''}`}
+                  onClick={() => setHeroSlide(showcaseIndex)}
+                  aria-label={showcaseItem.title}
+                >
+                  <img
+                    src={showcaseItem.kind === 'archive' ? showcaseItem.poster : optimizedImageSrc(showcaseItem.poster)}
+                    alt=""
+                    draggable={false}
+                    loading="lazy"
+                    decoding="async"
+                  />
+                </button>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
@@ -916,6 +1017,7 @@ export default function App() {
             >
               {heroGalleryItems.map((item, galleryIndex) => {
                 const index = Number(item.projectIndex);
+                const proj = Number.isInteger(index) ? projects[index] : undefined;
                 return (
                   <div
                     className="hero-gallery-card"
@@ -953,6 +1055,11 @@ export default function App() {
                       />
                     ) : null}
                     <span>{item.text}</span>
+                    {proj ? (
+                      <span className="gallery-card-meta">
+                        {proj.tag} · {proj.year}
+                      </span>
+                    ) : null}
                   </div>
                 );
               })}
@@ -1096,6 +1203,7 @@ export default function App() {
                 }
               }}
             >
+              <div className="project-plate">
               <div className="project-image">
                 <img src={optimizedImageSrc(project.image)} srcSet={optimizedImageSrcSet(project.image)} sizes="(max-width: 720px) 100vw, 33vw" alt={project.title} width="1200" height="800" loading="lazy" decoding="async" />
                 {project.hasVideo ? (
@@ -1131,11 +1239,12 @@ export default function App() {
                 ) : null}
                 <span className="project-hover-label">查看作品详情</span>
               </div>
+              <h3>{project.title}</h3>
               <div className="project-meta">
                 <span>{project.tag}</span>
                 <span>{project.year}</span>
               </div>
-              <h3>{project.title}</h3>
+              </div>
             </motion.article>
           ))}
         </motion.div>

@@ -1,13 +1,13 @@
 @import "tailwindcss";
 
 @theme {
-  --font-geist: Geist, sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro", "Noto Sans SC", Arial, sans-serif;
 }
 
 :root {
-  --font-ui: Geist, Inter, "Microsoft YaHei", "PingFang SC", "Noto Sans SC", Arial, sans-serif;
+  --font-ui: -apple-system, BlinkMacSystemFont, "SF Pro", "Noto Sans SC", Arial, sans-serif;
   --label-size: 12px;
-  --label-weight: 700;
+  --label-weight: 400;
   --label-tracking: 0.22em;
   --label-color: rgba(244, 242, 237, 0.42);
   color: #f4f2ed;
@@ -499,7 +499,7 @@ button:focus-visible {
   font-family: var(--font-ui);
   font-size: clamp(44px, 7vw, 116px);
   line-height: 0.92;
-  font-weight: 560;
+  font-weight: 600;
   letter-spacing: -0.04em;
   text-align: left;
   color: #fff;
@@ -519,11 +519,11 @@ button:focus-visible {
 
 .hero h1 span:nth-child(1),
 .hero h1 span:nth-child(2) {
-  font-weight: 640;
+  font-weight: 600;
 }
 
 .hero h1 span:nth-child(3) {
-  font-weight: 360;
+  font-weight: 400;
   color: rgba(255, 255, 255, 0.88);
 }
 
@@ -603,7 +603,6 @@ button:focus-visible {
 .gallery-showcase .hero-gallery-card {
   top: 50%;
   height: auto;
-  aspect-ratio: 3 / 2;
   transform-origin: center bottom;
 }
 
@@ -652,17 +651,17 @@ button:focus-visible {
   display: flex;
   flex-direction: column;
   gap: 0;
-  padding: 0;
-  overflow: visible;
+  padding: 8px;
+  overflow: hidden;
   border: 0;
-  border-radius: 0;
-  background: transparent;
-  color: #fff;
+  border-radius: 28px;
+  background: #ffffff;
+  color: #101218;
+  box-shadow: 0 26px 74px rgba(0, 0, 0, 0.32);
   cursor: pointer;
   user-select: none;
   -webkit-user-select: none;
   touch-action: pan-y;
-  box-shadow: none;
   opacity: var(--gallery-opacity, 1);
   transform: translate3d(var(--gallery-x, 0px), calc(-50% + var(--gallery-y, 0px)), 0) rotateZ(var(--gallery-rotate, 0deg)) scale(var(--gallery-scale, 1));
   transform-origin: center bottom;
@@ -670,30 +669,18 @@ button:focus-visible {
   will-change: transform, opacity;
 }
 
-.hero-gallery-card:hover {
-  filter: brightness(1.08);
-}
-
 .hero-gallery-card img {
   display: block;
+  flex: 0 0 auto;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 3 / 2;
   object-fit: cover;
   pointer-events: none;
-  border: 1px solid rgba(244, 242, 237, 0.16);
-  border-radius: var(--gallery-radius, 24px);
-  box-shadow: 0 26px 74px rgba(0, 0, 0, 0.32);
+  border: 0;
+  border-radius: 20px;
+  box-shadow: none;
   transform: none;
   transition: filter 360ms ease;
-}
-
-.hero-gallery-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: var(--gallery-radius, 24px);
-  background: linear-gradient(180deg, rgba(0, 0, 0, 0.1) 0%, rgba(0, 0, 0, 0.22) 46%, rgba(0, 0, 0, 0.62) 100%);
-  pointer-events: none;
 }
 
 .hero-gallery-card:hover img {
@@ -701,20 +688,28 @@ button:focus-visible {
 }
 
 .hero-gallery-card span {
-  position: absolute;
-  right: 20px;
-  bottom: 18px;
-  left: 20px;
-  z-index: 2;
-  display: block;
-  min-height: auto;
-  color: #fff;
+  flex: 0 0 auto;
+  padding: 18px 8px 2px;
+  color: #101218;
   font-family: var(--font-ui);
   font-size: 16px;
   font-weight: 700;
   line-height: 1.28;
-  text-align: center;
-  text-shadow: 0 8px 26px rgba(0, 0, 0, 0.55);
+  text-align: left;
+}
+
+/* 辅助目录文案（tag · year）：与项目卡 .project-meta 同构，放在标题下方。 */
+.hero-gallery-card .gallery-card-meta {
+  flex: 0 0 auto;
+  padding: 0 8px 8px;
+  color: rgba(11, 13, 18, 0.46);
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: left;
 }
 
 /* Art Gallery 常驻动效层：数据源与项目卡 hoverGif 相同（同 URL 共享加载缓存）。
@@ -722,18 +717,20 @@ button:focus-visible {
    卡片本身的点击 / 键盘交互不受影响。 */
 .hero-gallery-card .viewport-auto-media {
   position: absolute;
-  inset: 0;
+  inset: 8px 8px auto;
+  aspect-ratio: 3 / 2;
+  border-radius: 20px;
+  overflow: hidden;
   pointer-events: none;
 }
 
 .hero-gallery-card .viewport-auto-media .media-progress-loader {
-  border: 1px solid rgba(244, 242, 237, 0.16);
-  border-radius: var(--gallery-radius, 24px);
+  border: 0;
+  border-radius: 20px;
 }
 
 .hero-bottom-copy {
   max-width: 680px;
-  transform: translateY(22px);
 }
 
 /* Hero copy follows the title instead of waiting 0.7–0.9s behind a 1.05s reveal:
@@ -813,6 +810,198 @@ button:focus-visible {
 
 .hero-explore::after {
   display: none;
+}
+
+/* --- 主页分栏 hero：左文案 + 右侧大屏视频播放器（参考 speako.xyz） --- */
+.hero-split {
+  display: grid;
+  grid-template-columns: minmax(300px, 1fr) 2fr;
+  gap: clamp(32px, 4vw, 72px);
+  height: calc(100vh - 80px);
+  padding: clamp(104px, 14vh, 150px) 0 48px;
+}
+
+.hero-split .hero-copy {
+  height: 100%;
+}
+
+.hero-split .hero h1 {
+  font-size: clamp(32px, 2.4vw, 44px);
+  line-height: 1.06;
+}
+
+.hero-split .hero h1 span:nth-child(3) {
+  font-size: 0.6em;
+}
+
+.hero-intro {
+  font-weight: 300;
+}
+
+.hero-showcase {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.hero-showcase-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 240px;
+  padding: 0;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #0d0e11;
+  border: 1px solid rgba(244, 242, 237, 0.08);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 260ms ease, transform 260ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-showcase-stage:hover {
+  border-color: rgba(244, 242, 237, 0.3);
+}
+
+.hero-showcase-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-showcase-stage video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-showcase-bar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 24px;
+}
+
+.hero-showcase-caption {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.hero-showcase-count {
+  color: rgba(244, 242, 237, 0.42);
+  font-size: 11px;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  font-weight: 400;
+}
+
+.hero-showcase-title {
+  color: #f4f2ed;
+  font-size: 22px;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hero-showcase-controls {
+  display: flex;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.hero-showcase-controls button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 242, 237, 0.18);
+  background: rgba(244, 242, 237, 0.04);
+  color: rgba(244, 242, 237, 0.85);
+  cursor: pointer;
+  transition: background 220ms ease, border-color 220ms ease, transform 220ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.hero-showcase-controls button:hover {
+  background: rgba(244, 242, 237, 0.1);
+  border-color: rgba(244, 242, 237, 0.34);
+  transform: translateY(-1px);
+}
+
+.hero-showcase-thumbs {
+  display: flex;
+  gap: 10px;
+}
+
+.hero-showcase-thumb {
+  flex: 1 1 0;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 1px solid rgba(244, 242, 237, 0.14);
+  border-radius: 10px;
+  overflow: hidden;
+  background: #0d0e11;
+  opacity: 0.5;
+  cursor: pointer;
+  transition: opacity 220ms ease, border-color 220ms ease;
+}
+
+.hero-showcase-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.hero-showcase-thumb.is-active {
+  opacity: 1;
+  border-color: rgba(244, 242, 237, 0.55);
+}
+
+.hero-showcase-thumb:hover {
+  opacity: 0.85;
+}
+
+@media (max-width: 960px) {
+  .hero {
+    height: auto;
+    min-height: 100vh;
+  }
+
+  .hero-split {
+    display: flex;
+    flex-direction: column;
+    height: auto;
+    padding: 120px 0 56px;
+    gap: 40px;
+  }
+
+  .hero-split .hero-copy {
+    height: auto;
+  }
+
+  .hero-split .hero h1 {
+    font-size: clamp(36px, 9vw, 54px);
+  }
+
+  .hero-showcase-stage {
+    flex: 0 0 auto;
+    aspect-ratio: 16 / 9;
+    min-height: 0;
+  }
+
+  .hero-showcase-title {
+    font-size: 18px;
+  }
 }
 
 .hero-explore:hover::after {
@@ -1237,6 +1426,7 @@ button:focus-visible {
   display: block;
   width: max-content;
   margin-top: 14px;
+  font-weight: 400;
   color: rgba(244, 242, 237, 0.62);
   font-size: 16px;
   text-shadow: 0 12px 24px rgba(0, 0, 0, 0.38);
@@ -1249,7 +1439,7 @@ button:focus-visible {
   max-width: 1160px;
   font-size: clamp(44px, 4.2vw, 78px);
   line-height: 1.12;
-  font-weight: 640;
+  font-weight: 600;
   letter-spacing: -0.02em;
 }
 
@@ -1266,6 +1456,7 @@ button:focus-visible {
   max-width: 960px;
   color: rgba(244, 242, 237, 0.62);
   font-size: clamp(16px, 1vw, 18px);
+  font-weight: 300;
   line-height: 1.9;
 }
 
@@ -1288,6 +1479,7 @@ button:focus-visible {
   background: rgba(244, 242, 237, 0.04);
   color: rgba(244, 242, 237, 0.62);
   font-size: 14px;
+  font-weight: 300;
   transition: transform 220ms ease, color 220ms ease, border-color 220ms ease, background 220ms ease, box-shadow 220ms ease;
 }
 
@@ -1351,6 +1543,7 @@ button:focus-visible {
   margin-top: 18px;
   color: rgba(244, 242, 237, 0.62);
   font-size: 14px;
+  font-weight: 300;
   line-height: 1.6;
 }
 
@@ -1411,17 +1604,19 @@ button:focus-visible {
 .timeline-copy time {
   color: rgba(244, 242, 237, 0.42);
   font-size: 13px;
+  font-weight: 300;
   letter-spacing: 0.04em;
 }
 
 .timeline-copy strong {
   color: rgba(244, 242, 237, 0.9);
   font-size: 16px;
-  font-weight: 650;
+  font-weight: 700;
 }
 
 .timeline-copy span {
   color: rgba(244, 242, 237, 0.62);
+  font-weight: 300;
 }
 
 .section-head {
@@ -1739,9 +1934,20 @@ button:focus-visible {
   outline: none;
 }
 
-.project-card:focus-visible .project-image {
-  border-color: rgba(255, 80, 29, 0.56);
-  box-shadow: 0 0 0 3px rgba(255, 80, 29, 0.14);
+/* White plate ("Featured sites" style): cover flush on top, copy on white below.
+   The plate is an inner wrapper so the Motion-driven entrance transform on
+   .project-card never fights the CSS hover lift. */
+.project-plate {
+  border-radius: 28px;
+  padding: 8px;
+  overflow: hidden;
+  background: #ffffff;
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
+  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 340ms ease;
+}
+
+.project-card:focus-visible .project-plate {
+  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28), 0 0 0 3px rgba(255, 80, 29, 0.3);
 }
 
 .project-image {
@@ -1749,14 +1955,10 @@ button:focus-visible {
   aspect-ratio: 3 / 2;
   height: auto;
   overflow: hidden;
-  border: 1px solid rgba(244, 242, 237, 0.12);
-  border-radius: 16px;
-  background: #020304;
+  border: 0;
+  border-radius: 20px;
+  background: #e9e7e1;
   transform: translateZ(0);
-  /* 340ms instead of 600ms: hover feedback should land well under half a second,
-     and box-shadow repaints were being stretched out over a full second of hover. */
-  transition: transform 340ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 340ms ease;
-  box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14);
 }
 
 .project-play-badge {
@@ -1786,27 +1988,8 @@ button:focus-visible {
   fill: rgba(255, 255, 255, 0.70);
 }
 
-.project-image::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 3;
-  padding: 1px;
-  border-radius: inherit;
-  opacity: 0;
-  background: linear-gradient(130deg, rgba(155, 200, 198, 0.92), rgba(32, 118, 255, 0.58), rgba(255, 80, 29, 0.6));
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  mask-composite: exclude;
-  transition: opacity 420ms ease;
-  pointer-events: none;
-}
-
+/* The tricolor ring overlay was tuned for the old standalone image card;
+   on the white plate it read as a stray line, so it is gone. */
 .project-image::after {
   content: "";
   position: absolute;
@@ -1885,13 +2068,9 @@ button:focus-visible {
   filter: saturate(1) contrast(1.04);
 }
 
-.project-card:hover .project-image {
+.project-card:hover .project-plate {
   transform: translateY(-7px) perspective(1000px) rotateX(1.2deg);
-  box-shadow: 0 34px 76px rgba(0, 0, 0, 0.36), 0 0 36px rgba(32, 118, 255, 0.1);
-}
-
-.project-card:hover .project-image::before {
-  opacity: 1;
+  box-shadow: 0 34px 76px rgba(0, 0, 0, 0.42), 0 0 36px rgba(32, 118, 255, 0.1);
 }
 
 .project-card:hover .project-image::after {
@@ -1921,9 +2100,9 @@ button:focus-visible {
    with a filtered image repainting while the detail view opened. On touch it now falls
    straight back to its resting look. */
 @media (hover: none) {
-  .project-card:hover .project-image {
+  .project-card:hover .project-plate {
     transform: none;
-    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.14);
+    box-shadow: 0 18px 42px rgba(0, 0, 0, 0.28);
   }
 
   .project-card:hover .project-image img {
@@ -1932,7 +2111,6 @@ button:focus-visible {
   }
 
   .project-card:hover .project-image .project-hover-gif,
-  .project-card:hover .project-image::before,
   .project-card:hover .project-hover-label {
     opacity: 0;
   }
@@ -1950,21 +2128,22 @@ button:focus-visible {
 .project-meta {
   display: flex;
   justify-content: space-between;
-  margin-top: 26px;
-  color: rgba(244, 242, 237, 0.42);
+  margin: 0 12px 10px;
+  color: rgba(11, 13, 18, 0.46);
   font-family: var(--font-ui);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 400;
   line-height: 1.2;
   letter-spacing: 0.1em;
   text-transform: uppercase;
 }
 
 .project-card h3 {
-  margin: 12px 0 0;
+  margin: 26px 12px 6px;
+  color: #101218;
   font-size: clamp(20px, 1.25vw, 24px);
   line-height: 1.24;
-  font-weight: 740;
+  font-weight: 700;
   letter-spacing: -0.01em;
 }
 
@@ -2036,7 +2215,7 @@ button:focus-visible {
   max-width: 1120px;
   font-size: clamp(64px, 7vw, 132px);
   line-height: 0.94;
-  font-weight: 950;
+  font-weight: 900;
   letter-spacing: 0;
   text-transform: uppercase;
 }
@@ -2065,7 +2244,7 @@ button:focus-visible {
   margin-bottom: 10px;
   color: rgba(244, 242, 237, 0.42);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 400;
   letter-spacing: 0.18em;
   text-transform: uppercase;
 }
@@ -2175,7 +2354,7 @@ button:focus-visible {
   background: transparent;
   color: #f4f2ed;
   font-size: clamp(42px, 5vw, 88px);
-  font-weight: 950;
+  font-weight: 900;
   letter-spacing: 0;
   cursor: pointer;
   transition: color 180ms ease;
@@ -2189,6 +2368,7 @@ button:focus-visible {
   margin: 18px 0 0;
   color: rgba(244, 242, 237, 0.62);
   font-size: 16px;
+  font-weight: 300;
   line-height: 2;
   letter-spacing: 0.01em;
 }
@@ -2341,7 +2521,7 @@ button:focus-visible {
   color: rgba(244, 242, 237, 0.9);
   font-family: var(--font-ui);
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 700;
   line-height: 1;
   cursor: pointer;
 }
@@ -2378,7 +2558,7 @@ button:focus-visible {
   color: rgba(244, 242, 237, 0.42);
   font-family: var(--font-ui);
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 400;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -2563,10 +2743,13 @@ button:focus-visible {
      移动端画廊尺寸统一以下方唯一来源为准。 */
 
   .hero-gallery-card span {
-    right: 14px;
-    bottom: 12px;
-    left: 14px;
-    font-size: 12px;
+    padding: 8px 6px 0;
+    font-size: 13px;
+  }
+
+  .hero-gallery-card .gallery-card-meta {
+    padding: 0 6px 2px;
+    font-size: 10px;
   }
 
   .gallery-showcase {
