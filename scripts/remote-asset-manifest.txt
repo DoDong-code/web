@@ -3,11 +3,15 @@ about/about-avatar-640.webp
 contact/contact-wechat-640.webp
 favicon.svg
 hero/home-hero.webp
+local-assets/motion-archive/报名界面待机.jpg
 local-assets/motion-archive/报名界面待机.mp4
+local-assets/motion-archive/赛事转场动画.jpg
 local-assets/motion-archive/赛事转场动画.mp4
+local-assets/motion-archive/镜头1.jpg
 local-assets/motion-archive/镜头1.mp4
 local-assets/work/hover-motion/board-28.gif
 local-assets/work/hover-motion/che-gravel.webp
+local-assets/work/hover-motion/fund-site-preview.gif
 local-assets/work/hover-motion/gift-extra-2.gif
 local-assets/work/hover-motion/ui_motion_2.gif
 local-assets/work/hover-motion/ui_motion_6.gif

@@ -128,6 +128,8 @@ button:focus-visible {
   overflow: hidden;
   background: #000;
   isolation: isolate;
+  /* 版块整体在一屏内垂直居中（高度不足时自动退化为顶部对齐） */
+  display: flex;
 }
 
 .hero-video {
@@ -817,21 +819,24 @@ button:focus-visible {
   display: grid;
   grid-template-columns: minmax(300px, 1fr) 2fr;
   gap: clamp(32px, 4vw, 72px);
-  height: calc(100vh - 80px);
-  padding: clamp(104px, 14vh, 150px) 0 48px;
+  /* 高度由内容决定：两栏顶对齐、底对齐，版块在 .hero 内垂直居中（margin-block auto） */
+  height: auto;
+  padding: 80px 0;
+  margin-block: auto;
 }
 
 .hero-split .hero-copy {
   height: 100%;
 }
 
-.hero-split .hero h1 {
-  font-size: clamp(32px, 2.4vw, 44px);
-  line-height: 1.06;
+.hero-split h1 {
+  /* 大标题占满左栏上部（对齐下方文案安全框） */
+  font-size: clamp(44px, 6vw, 116px);
+  line-height: 1.04;
 }
 
-.hero-split .hero h1 span:nth-child(3) {
-  font-size: 0.6em;
+.hero-split h1 span:nth-child(3) {
+  color: #ffd60a; /* PORTFOLIO：高饱和黄色 */
 }
 
 .hero-intro {
@@ -844,12 +849,21 @@ button:focus-visible {
   gap: 14px;
   min-width: 0;
   min-height: 0;
+  /* 大屏与说明栏/缩略图共用同一目标宽度：始终等宽。
+     高度公式仅在超宽屏兜底（290px ≈ 上下 padding 160 + 说明栏/缩略图约 130）。 */
+  --hero-stage-w: min(100%, calc((100vh - 290px) * 5 / 3));
 }
 
 .hero-showcase-stage {
   position: relative;
-  flex: 1 1 auto;
-  min-height: 240px;
+  /* 固定 5:3（高 = 0.6 × 宽）：顶部与左侧标题对齐，宽度与下方说明栏/缩略图等宽；
+     左栏更高时剩余空间对半分在大屏上方与下方，保持顶对齐+底对齐 */
+  flex: 0 0 auto;
+  aspect-ratio: 5 / 3;
+  width: var(--hero-stage-w);
+  margin-top: auto;
+  margin-inline: auto;
+  margin-bottom: 0;
   padding: 0;
   border-radius: 20px;
   overflow: hidden;
@@ -879,6 +893,10 @@ button:focus-visible {
 }
 
 .hero-showcase-bar {
+  /* 与大屏等宽居中；margin-top auto 与大屏上方空间对半分，保证缩略图贴两栏底部 */
+  margin-top: auto;
+  width: var(--hero-stage-w);
+  margin-inline: auto;
   display: flex;
   align-items: flex-end;
   justify-content: space-between;
@@ -937,6 +955,8 @@ button:focus-visible {
 }
 
 .hero-showcase-thumbs {
+  width: var(--hero-stage-w);
+  margin-inline: auto;
   display: flex;
   gap: 10px;
 }
@@ -947,7 +967,7 @@ button:focus-visible {
   aspect-ratio: 16 / 9;
   padding: 0;
   border: 1px solid rgba(244, 242, 237, 0.14);
-  border-radius: 10px;
+  border-radius: 6px; /* 固定小圆角：缩略图变窄时不会缩成胶囊 */
   overflow: hidden;
   background: #0d0e11;
   opacity: 0.5;
@@ -989,14 +1009,15 @@ button:focus-visible {
     height: auto;
   }
 
-  .hero-split .hero h1 {
+  .hero-split h1 {
     font-size: clamp(36px, 9vw, 54px);
   }
 
   .hero-showcase-stage {
     flex: 0 0 auto;
-    aspect-ratio: 16 / 9;
-    min-height: 0;
+    aspect-ratio: 5 / 3;
+    width: 100%;
+    margin: 0;
   }
 
   .hero-showcase-title {

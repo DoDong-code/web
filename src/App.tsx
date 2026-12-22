@@ -7,7 +7,7 @@ import TiltedPortraitCard from './components/TiltedPortraitCard';
 import Grainient from './components/Grainient';
 import MediaProgressLoader, { HoverPriorityMedia, ViewportAutoMedia } from './components/MediaProgressLoader';
 import JellyRadio from './components/JellyRadio';
-import { cdnAsset, USE_LOCAL_ASSETS } from './lib/assetCdn';
+import { cdnAsset } from './lib/assetCdn';
 // 设计说明页整页内联（?raw），iframe 用 srcDoc 渲染：不发独立请求，任何环境都不会被当作文件下载。
 import fundDocsHtml from './assets/fund-docs.html?raw';
 
@@ -334,9 +334,9 @@ const projects = [
 const heroShowcaseOrder = [2, 1, 0, 7, 8, 6];
 const fundHeroPreview = homeAsset('hover-motion/fund-site-preview.gif');
 
-// MOTION ARCHIVE 素材路径约定与 MotionMasonry 一致：本地开发读 /local-assets/motion-archive/，线上走 COS dist/motion-archive/。
-const archiveAsset = (file: string) =>
-  cdnAsset(USE_LOCAL_ASSETS ? `/local-assets/motion-archive/${file}` : `/motion-archive/${file}`);
+// MOTION ARCHIVE 素材与素材墙共用同一份文件：local-assets 下的视频/海报构建时随 dist
+// 1:1 镜像到 COS（dist/local-assets/motion-archive/），本地开发与线上同路径同字节。
+const archiveAsset = (file: string) => cdnAsset(`/local-assets/motion-archive/${file}`);
 
 type HeroShowcaseEntry =
   | { kind: 'project'; projectIndex: number; project: (typeof projects)[number]; title: string; media: string; poster: string }
