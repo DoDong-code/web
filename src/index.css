@@ -745,9 +745,10 @@ button:focus-visible {
    element hidden through the delay and releases the transform afterwards, so the
    hover lift below needs no !important to win. */
 .hero-bottom-copy p {
-  margin: 0 0 24px;
+  margin: 0 0 18px;
   color: rgba(255, 255, 255, 0.6);
-  font-size: 16px;
+  /* 与主标题 4.6vw 同步流动缩放：大标题缩小时正文同步缩小 */
+  font-size: clamp(12px, 0.85vw, 14px);
   line-height: 1.9;
   animation: fadeSlideUp 620ms cubic-bezier(0.16, 1, 0.3, 1) 0.3s backwards;
 }
@@ -755,18 +756,19 @@ button:focus-visible {
 /* Hero headline + EN subtitle + keyword tags: copy-only retrofit that reuses the
    paragraph's entrance timing so the whole bottom block still settles in ~1s. */
 .hero-bottom-copy .hero-title {
-  margin: 0 0 10px;
+  margin: 0 0 9px;
   color: #f4f2ed;
-  font-size: 30px;
+  /* 与主标题同步流动：1.25vw ≈ 24px@1920，主标题缩小时职位标题同比缩小 */
+  font-size: clamp(16px, 1.25vw, 24px);
   font-weight: 600;
   line-height: 1.3;
   animation: fadeSlideUp 620ms cubic-bezier(0.16, 1, 0.3, 1) 0.22s backwards;
 }
 
 .hero-bottom-copy .hero-subtitle-en {
-  margin: 0 0 18px;
+  margin: 0 0 12px;
   color: rgba(255, 255, 255, 0.45);
-  font-size: 12px;
+  font-size: clamp(9px, 0.58vw, 11px);
   line-height: 1.6;
   letter-spacing: 0.3em;
   text-transform: uppercase;
@@ -777,7 +779,7 @@ button:focus-visible {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin: 0 0 24px;
+  margin: 0 0 18px;
   padding: 0;
   list-style: none;
   animation: fadeSlideUp 620ms cubic-bezier(0.16, 1, 0.3, 1) 0.34s backwards;
@@ -788,7 +790,7 @@ button:focus-visible {
   border: 1px solid rgba(244, 242, 237, 0.18);
   border-radius: 999px;
   color: rgba(244, 242, 237, 0.62);
-  font-size: 12px;
+  font-size: clamp(10px, 0.7vw, 12px);
   line-height: 1.5;
 }
 
@@ -822,21 +824,53 @@ button:focus-visible {
 /* --- 主页分栏 hero：左文案 + 右侧大屏视频播放器（参考 speako.xyz） --- */
 .hero-split {
   display: grid;
+  /* 左 1/3 右 2/3（原始比例，2026-12-23 恢复）：右侧大屏播放器是视觉主体。
+     宽而矮的窗口下大屏宽度按视口高度反推（--hero-stage-w），填不满 2fr 列时
+     在列内居中，两侧留白对称；高个窗口下恰好填满整列。 */
   grid-template-columns: minmax(300px, 1fr) 2fr;
   gap: clamp(32px, 4vw, 72px);
-  /* 高度由内容决定：两栏顶对齐、底对齐，版块在 .hero 内垂直居中（margin-block auto） */
+  /* 全屏时限宽并水平居中：两栏内容向中间靠拢，多余空间均摊到页面两侧，
+     避免中间出现大空隙、视觉重心涣散 */
+  max-width: 1520px;
+  margin: auto;
+  /* 高度由内容决定：两栏顶对齐、底对齐，版块在 .hero 内垂直居中 */
   height: auto;
   padding: 80px 0;
-  margin-block: auto;
 }
 
 .hero-split .hero-copy {
   height: 100%;
 }
 
+/* 标题与下方文案之间：auto 吃掉右栏驱动时的全部 slack（2026-12-23 起
+   CTA 不再参与分摊，紧跟内容块），padding-bottom 保证最小透气距离 */
+.hero-split .hero-top {
+  margin-bottom: auto;
+  padding-bottom: clamp(20px, 3vh, 36px);
+}
+
+/* 左栏 flex:1 填满被拉伸的行高（≤960 堆叠布局下高度随内容，auto=0 布局不变） */
+/* 左栏高度随内容（不 flex-grow：grow 会抢走本应落在标题与内容之间的
+   余量，free space 由 .hero-top 的 margin-bottom:auto 统一吸收；
+   ≤960 堆叠布局下高度随内容，auto=0 布局不变） */
+.hero-split .hero-bottom-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  flex: 0 0 auto;
+  min-height: 0;
+}
+
+/* CTA 紧跟标签之后（2026-12-23 用户要求：内容块向按钮靠拢，
+   余量全部由 hero-top 的 margin-bottom:auto 吃走，落在标题与内容之间） */
+.hero-split .hero-bottom-copy .hero-explore-glow {
+  margin-top: 28px;
+}
+
 .hero-split h1 {
-  /* 大标题占满左栏上部（对齐下方文案安全框） */
-  font-size: clamp(44px, 6vw, 116px);
+  /* 大标题占满左栏上部（对齐下方文案安全框）。字号全程随视口流动缩放
+     （5.74vw + 上限 100px）：1707 全屏 ≈98px，≥1742 封顶 100px。 */
+  font-size: clamp(40px, 5.74vw, 100px);
   line-height: 1.04;
 }
 
@@ -861,12 +895,13 @@ button:focus-visible {
 
 .hero-showcase-stage {
   position: relative;
-  /* 固定 5:3（高 = 0.6 × 宽）：顶部与左侧标题对齐，宽度与下方说明栏/缩略图等宽；
-     左栏更高时剩余空间对半分在大屏上方与下方，保持顶对齐+底对齐 */
+  /* 固定 5:3（高 = 0.6 × 宽）：宽度与下方说明栏/缩略图等宽；
+     顶部始终与左侧标题对齐（margin-top 归零，不随列高浮动），
+     右栏比左栏矮时剩余空间全部落在大屏与说明栏之间（bar 的 margin-top: auto） */
   flex: 0 0 auto;
   aspect-ratio: 5 / 3;
   width: var(--hero-stage-w);
-  margin-top: auto;
+  margin-top: 0;
   margin-inline: auto;
   margin-bottom: 0;
   padding: 0;
@@ -2727,16 +2762,26 @@ button:focus-visible {
   }
 
   /* .hero clips its overflow, so a fixed viewport height cut off the copy on
-     short/landscape tablets. Let it grow like the phone layout does. */
+     short/landscape tablets. Let it grow like the phone layout does.
+     注意：.hero-split 与 .hero-inner 是同一个元素（hero-inner hero-split），
+     此处 min-height 会把 grid 两栏整体撑高（1000×862 实测左右各堆出
+     203/261px 死空间）。改为高度随内容：垂直居中由 .hero 的 min-height +
+     .hero-split 的 margin:auto 负责，与撑高无关。 */
+  .hero {
+    height: auto;
+    min-height: 100vh;
+  }
+
   .hero-inner {
     height: auto;
-    min-height: calc(100svh - 80px);
+    min-height: 0;
     padding: 132px 0 40px;
   }
 
-  .hero-copy {
-    min-height: calc(100svh - 210px);
-  }
+  /* 旧版单列 hero 的 min-height 撑高规则已删除：hero-split 时代 hero-copy 只是
+     半栏内容，再撑满 100svh 会把 200–300px 死空间堆进标题与文案之间（961–1023
+     两栏区间与 ≤960 堆叠区间均受影响）。垂直居中由 .hero 的 min-height +
+     .hero-split 的 margin-block auto 负责，与此规则无关。 */
 
   .gallery-showcase .hero-gallery {
     height: clamp(300px, 46svh, 520px);
@@ -2826,9 +2871,9 @@ button:focus-visible {
     letter-spacing: -0.055em;
   }
 
-  .hero-copy {
-    min-height: calc(100svh - 130px);
-  }
+  /* 旧版 hero 的 min-height 撑高规则已删除（390×844 实测会在标题与职业定位
+     之间堆出 222px 死空间）。移动端 hero 高度随内容，垂直位置由
+     .hero 的 min-height 100vh + .hero-split 的 margin:auto 决定。 */
 
   /* 说明：.hero-gallery 只出现在 .gallery-showcase 内部，此处的裸类选择器会被
      下方 .gallery-showcase 作用域规则（同块内优先级更高）整体覆盖，故已移除，
@@ -2879,17 +2924,23 @@ button:focus-visible {
 
   .hero-bottom-copy p {
     max-width: 330px;
-    margin-bottom: 18px;
-    font-size: 14px;
+    margin-bottom: 16px;
+    font-size: 13px;
     line-height: 1.75;
   }
 
   .hero-bottom-copy .hero-title {
-    font-size: 22px;
+    font-size: 18px;
   }
 
   .hero-bottom-copy .hero-subtitle-en {
+    font-size: 11px;
     letter-spacing: 0.22em;
+  }
+
+  /* 手机端标签字号固定（此前已定稿），不跟随桌面端 clamp 缩小 */
+  .hero-tags li {
+    font-size: 12px;
   }
 
   .hero-tags {

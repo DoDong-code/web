@@ -155,12 +155,16 @@ function HoverImage({ item, onRatio, onError, playAll, fill }: { item: MotionIte
     </div>
   );
 }
-const getColumns = (width: number) => {
-  if (width >= 1600) return 8;
-  if (width >= 1200) return 6;
-  // 560 起 4 列：横版瓦片占两格（半行宽），避免 2 列布局下横版连排成"单排墙"；
-  // 560 以下 2 列，横版占两格 = 整行，符合"宽幅视频占两个方块"的预期
-  if (width >= 560) return 4;
+// 列数断点按「视口宽」计（window.innerWidth），不再按容器宽——容器比视口窄约 87px，
+// 按容器断点会让用户实测的宽度整体提前掉档。数值对齐 2K 屏（150% 缩放）截图实测：
+// 截图物理像素 ÷1.5 = CSS 视口宽 → 1783→6 列、<1000→4 列、<890→3 列、<550→2 列。
+// 1000–1783 区间未指定，按阶梯插入 5 列，避免 4→6 直接跳档；≥1600 维持原 8 列宽屏布局。
+const getColumns = (viewportWidth: number) => {
+  if (viewportWidth >= 1600) return 8;
+  if (viewportWidth >= 1189) return 6;
+  if (viewportWidth >= 667) return 5;
+  if (viewportWidth >= 593) return 4;
+  if (viewportWidth >= 367) return 3;
   return 2;
 };
 const hashString = (value: string) => {
@@ -279,7 +283,8 @@ export default function MotionMasonry({ items }: MotionMasonryProps) {
     const shell = shellRef.current;
     if (!shell) return;
     const layout = () => {
-      const columns = getColumns(shell.clientWidth);
+      // 列数跟视口宽走（断点见 getColumns 注释）；格子尺寸仍按容器实际宽算
+      const columns = getColumns(window.innerWidth);
       const gap = shell.clientWidth >= 1600 ? 10 : shell.clientWidth >= 980 ? 12 : 14;
       const size = (shell.clientWidth - gap * (columns - 1)) / columns;
       setCellSize(size);
@@ -407,7 +412,7 @@ export default function MotionMasonry({ items }: MotionMasonryProps) {
           const layout = { x: 0, y: 0, width: 0, height: 0 };
           return <article ref={(node) => { if (node) cardsRef.current.set(item.id, node); }} className={`motion-masonry-item motion-item--${shape}`} key={item.id} style={{ left: layout.x, top: layout.y, width: layout.width, height: layout.height }} role="button" tabIndex={0} aria-label={`放大查看 ${item.alt}`} onClick={() => openLightbox(item)} onKeyDown={(event) => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); openLightbox(item); } }}>
             <div className="motion-masonry-media">
-              {item.type === 'video' ? <HoverVideo item={item} playAll={playAll} onRatio={(width, height) => markRatio(item, width, height)} onError={() => markFailure(item)} /> : isDeferredImage(item) ? <HoverImage item={item} playAll={playAll} fill={FILL_MOTION_IDS.has(item.id)} onRatio={(width, height) => markRatio(item, width, height)} onError={() => markFailure(item)} /> : <img src={motionDisplaySrc(item.src)} srcSet={motionSrcSet(item.src)} sizes={shape === 'landscape' ? '(max-width: 760px) 100vw, (max-width: 1200px) 50vw, 25vw' : '(max-width: 760px) 50vw, (max-width: 1200px) 25vw, 12.5vw'} alt={item.alt} loading="lazy" decoding="async" draggable={false} onLoad={(event) => markRatio(item, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} onError={() => markFailure(item)} />}
+              {item.type === 'video' ? <HoverVideo item={item} playAll={playAll} onRatio={(width, height) => markRatio(item, width, height)} onError={() => markFailure(item)} /> : isDeferredImage(item) ? <HoverImage item={item} playAll={playAll} fill={FILL_MOTION_IDS.has(item.id)} onRatio={(width, height) => markRatio(item, width, height)} onError={() => markFailure(item)} /> : <img src={motionDisplaySrc(item.src)} srcSet={motionSrcSet(item.src)} sizes={shape === 'landscape' ? '(max-width: 593px) 100vw, (max-width: 667px) 66vw, (max-width: 1189px) 50vw, 33vw' : '(max-width: 367px) 50vw, (max-width: 593px) 33vw, (max-width: 667px) 25vw, (max-width: 1189px) 20vw, 16vw'} alt={item.alt} loading="lazy" decoding="async" draggable={false} onLoad={(event) => markRatio(item, event.currentTarget.naturalWidth, event.currentTarget.naturalHeight)} onError={() => markFailure(item)} />}
             </div>
           </article>;
         })}

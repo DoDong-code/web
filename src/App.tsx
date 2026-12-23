@@ -331,6 +331,7 @@ const projects = [
 // 主页右侧大屏展示（左文案 + 右预览动图播放器）：顺序由 heroShowcaseOrder 决定，
 // 大屏播放各项目的预览动图（hoverGif）；基金网站没有动图，用视频前 3s 截取的动图兜底。
 // 点大屏进项目详情。
+// 精选项目轮播顺序（首页右侧大屏）：UI动效规范提炼 → 多多视频直播礼物 → 基金网站 → 喜马拉雅 → 汽车3D → 养狗小游戏。
 const heroShowcaseOrder = [2, 1, 0, 7, 8, 6];
 const fundHeroPreview = homeAsset('hover-motion/fund-site-preview.gif');
 
@@ -345,6 +346,7 @@ type HeroShowcaseEntry =
 const heroShowcase: HeroShowcaseEntry[] = [
   ...heroShowcaseOrder.map((showcaseProjectIndex): HeroShowcaseEntry => {
     const project = projects[showcaseProjectIndex];
+    // 大屏媒体优先用 hoverGif；无动图但有视频的项目（基金网站）用视频截取的预览动图。
     const media = 'hoverGif' in project && project.hoverGif ? project.hoverGif : fundHeroPreview;
     return { kind: 'project', projectIndex: showcaseProjectIndex, project, title: project.title, media, poster: project.image };
   }),
@@ -486,9 +488,15 @@ export default function App() {
     isScrolling: undefined as boolean | undefined,
   });
 
-  const filteredProjects = activeWorkCategory === 'All'
+  // 项目区网格：TEMU-裂变增长UI 固定置顶（仅影响项目列表排序，不动首页精选轮播/画廊）
+  const workPinnedFirst = 'TEMU-裂变增长UI';
+  const sourceProjects = activeWorkCategory === 'All'
     ? projects
     : projects.filter((project) => project.category === activeWorkCategory);
+  const pinnedProject = sourceProjects.find((project) => project.title === workPinnedFirst);
+  const filteredProjects = pinnedProject
+    ? [pinnedProject, ...sourceProjects.filter((project) => project !== pinnedProject)]
+    : sourceProjects;
 
   useEffect(() => {
     const contactImage = new Image();
@@ -911,12 +919,13 @@ export default function App() {
               </h1>
             </div>
             <div className="hero-bottom-copy">
-              <h2 className="hero-title">资深 UI 动效设计师</h2>
-              <p className="hero-subtitle-en">SENIOR MOTION DESIGNER</p>
+              <h2 className="hero-title">资深 UI / 动效设计师</h2>
+              <p className="hero-subtitle-en">SENIOR UI &amp; MOTION DESIGNER</p>
               <p className="hero-intro">
-                8 年互联网设计经验，专注产品动效与 3D 视觉设计。拥有直播礼物、产品体验及增长项目经验，结合 AI 创作与 AI Coding，探索设计与技术的更多可能。
+                8 年互联网设计经验，曾任职拼多多、喜马拉雅。擅长产品 UI 设计、交互流程与业务链路梳理，以及组件化和设计规范建设。深耕产品动效与 3D 视觉，拥有增长项目经验，并持续探索 AI 创作与 AI Coding。
               </p>
               <ul className="hero-tags" aria-label="专业方向">
+                <li>产品 UI</li>
                 <li>产品动效</li>
                 <li>3D 视觉</li>
                 <li>增长设计</li>
