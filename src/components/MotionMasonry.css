@@ -404,9 +404,8 @@
   .media-progress-loader__media { transition: none; }
 }
 
-/* Mobile: the JS sizes cells for 2 columns (<760px). Pin the grid to that
-   column count + a roomier gap so tiles stop rendering as thin vertical
-   strips, and let the collapsed wall peek at a comfortable height. */
+/* Mobile viewport: collapse height and toggle sizing only. Tile spans stay
+   global (landscape 2x1 / portrait 1x2) — column count comes from JS. */
 @media (max-width: 760px) {
   .motion-wall-viewport {
     min-height: 0;
@@ -422,6 +421,11 @@
     width: 44px;
     height: 44px;
   }
+
+  /* 瓦片跨度规则（横版 2×1、竖版 1×2）全宽度生效，不再在此覆盖——
+     比例不可变：宽幅视频永远占两个方块。列数由 JS 按容器宽度决定
+     （getColumns：<560 为 2 列，横版占两格即整行；≥560 为 4 列起，
+     横版占两格为半行宽，不会连排成单排墙）。 */
 }
 
 @media (max-width: 719px) {

@@ -252,7 +252,7 @@ const projects = [
     detailImages: project1DetailImages,
   },
   {
-    title: 'UI 动效设计规范与参数提炼',
+    title: 'UI动效规范提炼',
     tag: 'UI动效',
     category: 'UI Motion',
     year: '2024',
@@ -436,6 +436,15 @@ export default function App() {
   const [wechatOpen, setWechatOpen] = useState(false);
   const [activeContact, setActiveContact] = useState<'email' | 'phone' | 'zcool' | 'wechat' | null>(null);
   const [heroSlide, setHeroSlide] = useState(0);
+  // 过滤 tab 响应式尺寸：移动端用 sm 档（28px 高 / 12px 字号），桌面保持 lg
+  const [compactFilter, setCompactFilter] = useState(() => window.matchMedia('(max-width: 599px)').matches);
+
+  useEffect(() => {
+    const mq = window.matchMedia('(max-width: 599px)');
+    const onChange = (e: MediaQueryListEvent) => setCompactFilter(e.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
 
   const gotoHeroSlide = (delta: number) => {
     setHeroSlide((current) => (current + delta + heroShowcase.length) % heroShowcase.length);
@@ -449,11 +458,22 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [heroSlide]);
 
+  // 移动端缩略图条只显示 4.5 个：slide 推进时平滑左滑，让当前项始终可见。
+  // 桌面端九个全部可见、无溢出，scrollTo 不会产生位移。
+  useEffect(() => {
+    const wrap = heroThumbsRef.current;
+    const active = wrap?.children[heroSlide] as HTMLElement | undefined;
+    const first = wrap?.children[0] as HTMLElement | undefined;
+    if (!wrap || !active || !first) return;
+    wrap.scrollTo({ left: active.offsetLeft - first.offsetLeft, behavior: 'smooth' });
+  }, [heroSlide]);
+
   const heroEntry = heroShowcase[heroSlide];
 
   const footerWechatRef = useRef<HTMLDivElement>(null);
   const workFilterRowRef = useRef<HTMLDivElement>(null);
   const heroGalleryRef = useRef<HTMLDivElement>(null);
+  const heroThumbsRef = useRef<HTMLDivElement>(null);
   const heroGalleryCardRefs = useRef<(HTMLDivElement | null)[]>([]);
   const heroGalleryMotionRef = useRef({ current: 0, target: 0, raf: 0, lastTime: 0 });
   const heroGalleryDragRef = useRef({
@@ -974,7 +994,7 @@ export default function App() {
                 </button>
               </div>
             </div>
-            <div className="hero-showcase-thumbs" aria-label="精选项目视频缩略图">
+            <div className="hero-showcase-thumbs" ref={heroThumbsRef} aria-label="精选项目视频缩略图">
               {heroShowcase.map((showcaseItem, showcaseIndex) => (
                 <button
                   key={showcaseItem.title}
@@ -1162,9 +1182,9 @@ export default function App() {
             activeColor="#f4f2ed"
             textColor="rgba(244, 242, 237, 0.62)"
             activeTextColor="#050607"
-            size="lg"
-            gap={12}
-            radius={22}
+            size={compactFilter ? 'sm' : 'lg'}
+            gap={compactFilter ? 8 : 12}
+            radius={compactFilter ? 14 : 22}
             swell={0.3}
             barge={6}
             shrink={0.05}

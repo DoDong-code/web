@@ -261,6 +261,10 @@ button:focus-visible {
   font-size: 14px;
   font-weight: 400;
   line-height: 1;
+  /* 绝对定位胶囊的 shrink-to-fit 可用宽 = 容器宽 − 50% 左偏移，窄视口下小于
+     胶囊自然宽，链接文字会被挤成逐字竖排；nowrap 锁死单行（胶囊由 translate
+     居中，不受可用宽约束，溢出方向安全） */
+  white-space: nowrap;
   transition: color 260ms ease, font-weight 260ms ease;
 }
 
@@ -324,17 +328,18 @@ button:focus-visible {
 
 .finale-actions a:hover,
 .finale-wechat-button:hover {
-  color: #ffffff;
-  background: #ff501d;
+  color: #111111;
+  background: #ffffff;
+  border-color: #ffffff;
   transform: translateY(-1px);
 }
 
 .finale-actions a.is-active,
 .finale-wechat-button.is-active {
-  border-color: #ff501d;
-  background: #ff501d;
-  color: #ffffff;
-  box-shadow: 0 14px 36px rgba(255, 80, 29, 0.18);
+  border-color: #ffffff;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 14px 36px rgba(255, 255, 255, 0.12);
 }
 
 .nav-contact-wrap {
@@ -1020,6 +1025,13 @@ button:focus-visible {
     margin: 0;
   }
 
+  /* 单栏布局下大屏已顶满栏宽：说明栏与缩略图条必须同宽（--hero-stage-w 的高度
+     反推公式只服务于桌面双栏，此处若沿用会出现大屏满宽、下方居中收窄的两边空隙） */
+  .hero-showcase-bar,
+  .hero-showcase-thumbs {
+    width: 100%;
+  }
+
   .hero-showcase-title {
     font-size: 18px;
   }
@@ -1131,7 +1143,9 @@ button:focus-visible {
 
 @keyframes heroTitleReveal {
   to {
-    clip-path: inset(0 0 0 0);
+    /* 终态裁切区必须「大于」文字墨迹（负值 = 向外扩）：任何字体回退/缩放舍入导致
+       span 盒窄于文字时，右缘也不会再被裁掉一角（历史上 PORTFOLIO 末字母被切的机制根源） */
+    clip-path: inset(-2% -14% -2% -6%);
     opacity: 1;
     transform: translate3d(0, 0, 0);
   }
@@ -1224,7 +1238,9 @@ button:focus-visible {
 /* Masked reveal on media. clip-path duration is listed per property so the entrance
    can be slow while the same element still answers hover in ~320ms. */
 .project-card[data-reveal] .project-image {
-  clip-path: inset(12% 0 0 0 round 16px);
+  /* round 值必须 ≤ 元素自身圆角（20/11/8px 三档）：终态 round 若更大，clip 的
+     圆角会二次裁切图片四角，白边在角部被咬掉、内圆角视觉上过大 */
+  clip-path: inset(12% 0 0 0 round 8px);
   transition-property: transform, box-shadow, clip-path;
   transition-duration: 320ms, 320ms, var(--reveal-duration, 660ms);
   transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
@@ -1241,7 +1257,8 @@ button:focus-visible {
 .project-card[data-reveal][data-revealed] .project-image,
 .portrait-panel[data-reveal][data-revealed],
 .strength-card[data-reveal][data-revealed] {
-  clip-path: inset(0 0 0 0 round 16px);
+  /* round 8px ≤ 所有断点的元素圆角：clip 不再二次裁切（详见 .project-image 初始态注释） */
+  clip-path: inset(0 0 0 0 round 8px);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1295,6 +1312,17 @@ button:focus-visible {
 @media (max-width: 899px) {
   .pinned-project-story {
     display: none;
+  }
+
+  /* 窄视口下导航胶囊收拢：间距与字号等比缩小，保证与左右元素不重叠 */
+  .nav-links {
+    gap: 26px;
+    padding: 12px 22px;
+    font-size: 13px;
+  }
+
+  .nav-links a {
+    font-size: 13px;
   }
 }
 
@@ -1892,7 +1920,7 @@ button:focus-visible {
    the 20px bleed, so it never touches the rounded cap of the last chip once the row is
    scrolled to its end. Desktop keeps hard edges: there the row rarely overflows, and a
    permanent fade would imply content that does not exist. */
-@media (max-width: 767px) {
+@media (max-width: 599px) {
   .work-filter-row {
     --filter-bleed: 20px;
     -webkit-mask-image: linear-gradient(
@@ -2066,12 +2094,14 @@ button:focus-visible {
   z-index: 4;
   transform: translate(-50%, -44%);
   opacity: 0;
-  padding: 12px 22px;
-  border: 1px solid rgba(244, 242, 237, 0.28);
+  /* 轻量悬浮标签：小字号 + 300 字重 + 小圆角外框 */
+  padding: 7px 14px;
+  border: 1px solid rgba(244, 242, 237, 0.24);
+  border-radius: 9px;
   color: rgba(244, 242, 237, 0.9);
-  font-size: 12px;
-  font-weight: 700;
-  letter-spacing: 0.22em;
+  font-size: 10px;
+  font-weight: 300;
+  letter-spacing: 0.12em;
   white-space: nowrap;
   backdrop-filter: blur(12px);
   transition: opacity 200ms ease, transform 200ms ease;
@@ -2589,6 +2619,34 @@ button:focus-visible {
   transform: none;
 }
 
+/* 600-899 小桌面带：三列卡片变小，白底 plate / 文字等比缩小，避免
+   「小图大文案 + 厚边大圆角」的失衡比例。必须位于卡片基础规则之后，
+   否则同优先级会被基础规则覆盖。 */
+@media (max-width: 899px) {
+  .project-grid {
+    gap: 34px 18px;
+  }
+
+  .project-plate {
+    border-radius: 16px;
+    padding: 5px;
+  }
+
+  .project-image {
+    border-radius: 11px;
+  }
+
+  .project-card h3 {
+    margin: 14px 10px 4px;
+    font-size: 15px;
+  }
+
+  .project-meta {
+    margin: 0 10px 8px;
+    font-size: 11px;
+  }
+}
+
 @media (max-width: 1500px) {
   body {
     min-width: 0;
@@ -2599,8 +2657,18 @@ button:focus-visible {
     grid-template-columns: repeat(2, 1fr);
   }
 
-  .project-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* 精选作品保持 3 列贯穿（≤1500 不再降 2 列，600 以下才转移动端两列）；
+     三列卡片变小，播放角标等比缩小（46px 在 ~210px 卡片上占比过大） */
+  .project-play-badge {
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+  }
+
+  .project-play-icon {
+    width: 20px;
+    height: 20px;
   }
 }
 
@@ -2675,7 +2743,9 @@ button:focus-visible {
   }
 }
 
-@media (max-width: 767px) {
+/* 移动端断点：<600px 才启用手机布局（联系条堆叠/单列信息卡/两列作品卡等全部在此块内）。
+   600-1500 一律桌面布局：联系条一行、优势卡两列、作品卡三列。 */
+@media (max-width: 599px) {
   body {
     overflow-x: hidden;
   }
@@ -2749,7 +2819,8 @@ button:focus-visible {
   }
 
   .hero h1 {
-    max-width: 340px;
+    /* 340px 旧上限会把 PORTFOLIO（74px 字号下约 351px 宽）切掉一角，放开到栏宽 */
+    max-width: 100%;
     font-size: clamp(44px, 17vw, 74px);
     line-height: 0.95;
     letter-spacing: -0.055em;
@@ -2835,6 +2906,23 @@ button:focus-visible {
     object-position: 72% center;
   }
 
+  /* 移动端缩略图条：一屏只显示 4.5 个（每个约 90px 宽），超出部分横向滚动，
+     轮播推进时由 JS 平滑左滑让当前项始终可见（见 App.tsx heroThumbsRef effect） */
+  .hero-showcase-thumbs {
+    overflow-x: auto;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    gap: 8px;
+  }
+
+  .hero-showcase-thumbs::-webkit-scrollbar {
+    display: none;
+  }
+
+  .hero-showcase-thumb {
+    flex: 0 0 calc((100% - 28px) / 4.5);
+  }
+
   .section,
   .finale-inner {
     width: calc(100% - 40px);
@@ -2852,14 +2940,24 @@ button:focus-visible {
   .portrait-tilt-shell {
     min-height: 560px;
     padding: 0;
+    /* 归零基础 -28px 负边距：照片两侧收回版块安全区，不再顶到屏幕边缘 */
+    margin: 0;
   }
 
   .portrait-photo-layer {
     border-radius: 16px;
   }
 
+  .portrait-text-layer {
+    /* 左右同时约束：姓名文案锁定在照片安全区域内，不再溢出照片右缘 */
+    left: 24px;
+    right: 24px;
+    bottom: 28px;
+    width: auto;
+  }
+
   .portrait-text-layer strong {
-    font-size: clamp(34px, 10vw, 48px);
+    font-size: clamp(24px, 7vw, 40px);
   }
 
   .about-content h2,
@@ -2875,14 +2973,21 @@ button:focus-visible {
     line-height: 1.95;
   }
 
+  /* 地点 + 电话并排一行，邮箱独占一行（基础容器是 flex-wrap） */
   .contact-strip {
-    grid-template-columns: 1fr;
     gap: 10px;
   }
 
   .contact-strip span,
-  .contact-strip a {
-    width: 100%;
+  .contact-strip a[href^="tel"] {
+    flex: 1 1 calc(50% - 5px);
+    width: auto;
+    min-height: 42px;
+  }
+
+  .contact-strip a[href^="mailto"] {
+    flex: 1 1 100%;
+    width: auto;
     min-height: 42px;
   }
 
@@ -2893,12 +2998,22 @@ button:focus-visible {
   }
 
   .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px;
   }
 
   .stat-card {
-    min-height: 112px;
-    padding: 20px;
+    min-height: 96px;
+    padding: 16px;
+  }
+
+  .stat-card strong {
+    font-size: 24px;
+  }
+
+  .stat-card span {
+    margin-top: 8px;
+    font-size: 12px;
   }
 
   .timeline {
@@ -2925,15 +3040,32 @@ button:focus-visible {
   }
 
   .project-grid {
-    gap: 42px;
+    /* 移动端一行两个卡片：收紧行距并缩小卡片内文字/留白 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 28px 12px;
+  }
+
+  /* 白底 plate 整体等比缩小：厚边 3px + 圆角 12px，与 ~170px 小卡片成比例 */
+  .project-plate {
+    border-radius: 12px;
+    padding: 3px;
+  }
+
+  .project-image {
+    /* 同心圆角：内圆角 = plate 圆角 12 − 厚边 3 */
+    border-radius: 9px;
   }
 
   .project-meta {
-    margin-top: 16px;
+    margin-top: 0;
+    margin-inline: 8px;
+    margin-bottom: 6px;
+    font-size: 9px;
   }
 
   .project-card h3 {
-    font-size: 24px;
+    margin: 8px 8px 3px;
+    font-size: 12px;
   }
 
   .strengths-section {
@@ -2964,7 +3096,8 @@ button:focus-visible {
 
   .finale-inner {
     min-height: 100svh;
-    padding: 21vh 0 28px;
+    /* 21vh → 11vh：CONTACT 大标题上移，压缩与上一版块之间的大空隙 */
+    padding: 11vh 0 28px;
   }
 
   .finale-inner h2 {
@@ -3067,16 +3200,17 @@ button:focus-visible {
   }
 }
 
-@media (max-width: 640px) {
+/* 移动端小卡片：白底 plate 整体等比缩小（细边 + 小圆角），播放角标同步缩小 */
+@media (max-width: 599px) {
   .project-play-badge {
-    top: 16px;
-    right: 16px;
-    width: 46px;
-    height: 46px;
+    top: 8px;
+    right: 8px;
+    width: 30px;
+    height: 30px;
   }
 
   .project-play-icon {
-    width: 30px;
-    height: 30px;
+    width: 16px;
+    height: 16px;
   }
 }

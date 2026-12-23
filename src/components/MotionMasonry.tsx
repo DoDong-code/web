@@ -158,7 +158,9 @@ function HoverImage({ item, onRatio, onError, playAll, fill }: { item: MotionIte
 const getColumns = (width: number) => {
   if (width >= 1600) return 8;
   if (width >= 1200) return 6;
-  if (width >= 760) return 4;
+  // 560 起 4 列：横版瓦片占两格（半行宽），避免 2 列布局下横版连排成"单排墙"；
+  // 560 以下 2 列，横版占两格 = 整行，符合"宽幅视频占两个方块"的预期
+  if (width >= 560) return 4;
   return 2;
 };
 const hashString = (value: string) => {
